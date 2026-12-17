@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C program execution workflow</title>
+<meta name="claude:search" content="An interactive step-by-step walkthrough of what happens to a C program, from typing the source to seeing output in the console. It follows a program that adds two numbers through preprocessing, compilation, object file creation and linking, loading, stack allocation and the CPU fetch-decode-execute cycle. You step through nine stages, edit the two numbers, and watch registers and stack memory change. Also known as a C compilation pipeline visualizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a clean white surface with two floating boards: an overview flow board and a detail board. */
+:root{--bg:#f5f7fb;--dot:#d3d9e8;--surface:#fff;--ink:#1f2a44;--muted:#5d6985;--line:#dce1ee;--accent:#4a6fd6;--accent-ink:#fff;--hot:#c8721f;--hotbg:#fdeed9;--ok:#25885c;--okbg:#dcf3e6;--shadow:0 1px 2px rgba(31,42,68,.06),0 14px 34px -14px rgba(31,42,68,.22);
+--code-bg:#222a45;--code-ink:#e3e9f7;--code-dim:#8b97b8;--code-line:#323c5f;
+--p0:hsl(215 85% 93%);--p1:hsl(195 75% 90%);--p2:hsl(170 55% 88%);--p3:hsl(140 50% 88%);--p4:hsl(85 55% 87%);--p5:hsl(45 90% 87%);--p6:hsl(25 90% 89%);--p7:hsl(350 85% 91%);--p8:hsl(280 70% 92%);
+--disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.55 var(--sans)}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:26px 16px 64px;display:flex;flex-direction:column;gap:30px}
+h1,h2,h3,h4{font-family:var(--disp);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(26px,4.2vw,40px);letter-spacing:-.01em}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+.top p{margin:6px 0 0;color:var(--muted);max-width:56ch}
+.prog{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);padding:10px 20px;font:500 13px var(--mono)}
+.prog b{font:600 13px var(--sans);color:var(--muted)}
+.prog label{display:flex;gap:6px;align-items:center}
+.prog input{width:4.6em;font:500 15px var(--mono);padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+</style>
+<div class="wrap">
+  <nav aria-label="Course"><a href="index.html" style="color:var(--accent);font-weight:600;font-size:14px;text-decoration:none">← Fundamentals of Programming</a></nav>
+  <header class="top">
+    <div>
+      <h1>How a C program runs</h1>
+      <p>Follow one tiny program, from keystrokes to the line printed in the console. Use the steps, the arrow keys, or click any stage.</p>
+    </div>
+    <div class="prog" role="group" aria-label="Program inputs">
+      <b>Example: add two numbers</b>
+      <label for="inA">a =<input id="inA" type="number" min="0" max="999" value="12"></label>
+      <label for="inB">b =<input id="inB" type="number" min="0" max="999" value="30"></label>
+    </div>
+  </header>
+
+  <style>
+  .flowbox{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 14px 12px;min-width:0;box-shadow:var(--shadow)}
+  .flowbox::before,.card::before{position:absolute;top:-11px;left:22px;padding:2px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase}
+  .flowbox::before{content:'Overview board'}
+  .flowtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:0 4px 6px}
+  .flowtop h2{font-size:16px}
+  .flowscroll{overflow-x:auto}
+  .flowscroll svg{display:block;min-width:1040px;width:100%;height:auto}
+  .fnode{cursor:pointer}
+  .fnode rect{stroke:var(--line);stroke-width:1.5;transition:stroke .3s;filter:drop-shadow(0 6px 8px rgba(31,42,68,.12))}
+  .fnode .num{font:500 11px var(--mono);fill:var(--muted)}
+  .fnode .nm{font:600 13.5px var(--sans);fill:var(--ink)}
+  .fnode .ac{font:400 10.5px var(--sans);fill:var(--muted)}
+  .fnode.done rect{stroke:var(--accent)}
+  .fnode.cur rect{stroke:var(--accent);stroke-width:3}
+  .fnode:hover rect{stroke:var(--accent)}
+  .fnode:focus-visible rect{stroke:var(--ink);stroke-width:3}
+  .fnode rect.ring{fill:none;stroke:var(--accent);stroke-width:2;opacity:0;filter:none}
+  .fnode.cur .ring{animation:ring 1.6s ease-out infinite}
+  @keyframes ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+  .ring{transform-box:fill-box;transform-origin:center}
+  .fedge{stroke:var(--dot);stroke-width:3;fill:none;stroke-linecap:round}
+  .fedge.done{stroke:var(--accent);stroke-dasharray:3 9;animation:dash .9s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-12}}
+  .mh{fill:var(--dot)}.mhd{fill:var(--accent)}
+  .flab{font:500 11px var(--mono);fill:var(--muted);text-anchor:middle}
+  .flab.done{fill:var(--accent);font-weight:600}
+  .packet{fill:var(--hot);filter:drop-shadow(0 0 6px var(--hot));transition:transform 1s cubic-bezier(.5,0,.2,1)}
+  .packet-glow{fill:var(--hot);opacity:.25;transition:transform 1s cubic-bezier(.5,0,.2,1)}
+  </style>
+  <section class="flowbox" aria-label="Animated flow diagram of the nine stages">
+    <div class="flowtop"><h2>Flow of one run</h2><div class="ctrl" style="margin:0"><button class="btn pri" id="tour">▶ Play whole flow</button></div></div>
+    <div class="flowscroll" id="fs"><svg id="flow" viewBox="0 18 1200 150" role="group" aria-label="Pipeline"></svg></div>
+  </section>
+
+  <style>
+  .card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(18px,2.6vw,30px);margin-top:6px;display:flex;flex-direction:column;gap:18px;min-width:0}
+  .eyebrow{margin:0 0 6px;font:500 13px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+  .stage-head h2{font-size:clamp(24px,3.4vw,32px)}
+  .lede{margin:8px 0 0;max-width:72ch;color:var(--muted)}
+  .cmd{display:inline-flex;gap:10px;margin-top:12px;background:var(--code-bg);color:var(--code-ink);font:500 14px var(--mono);padding:8px 14px;border-radius:8px;max-width:100%;overflow-x:auto}
+  .cmd span{color:var(--code-dim)}
+  .cmd code{white-space:pre}
+  .card::before{content:'Detail board'}
+  .navrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+  .btn{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:500;font-size:14px}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;box-shadow:0 6px 14px -6px var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  </style>
+  <main class="card" aria-live="polite">
+    <div class="stage-head" id="head"></div>
+    <div id="body"></div>
+    <div class="navrow">
+      <button class="btn" id="back">← Back</button>
+      <button class="btn pri" id="next">Next →</button>
+    </div>
+  </main>
+
+  <style>
+  .split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+  .split>*{min-width:0}
+  @media (max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+  .code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;font:400 13.5px/1.65 var(--mono);padding:12px 0;overflow-x:auto}
+  .code pre{margin:0;font:inherit;white-space:pre}
+  .editor{display:grid;grid-template-columns:auto 1fr}
+  .gutter{padding:0 12px;color:var(--code-dim);text-align:right;white-space:pre;user-select:none;border-right:1px solid var(--code-line)}
+  .editor pre{padding:0 14px;min-height:16.5em}
+  .code .kw{color:#f0a868}.code .st{color:#9fd79f}.code .nu{color:#7cc4f5}.code .pp{color:#c7a9f3}.code .cm{color:#6f8493;font-style:italic}.code .fn{color:#efe08c}.code .rg{color:#7fd1c6}.code .op{color:#f0a868}
+  .caret{display:inline-block;width:8px;height:1.1em;background:var(--accent);vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .filetab{display:inline-block;font:500 12px var(--mono);background:var(--code-bg);color:var(--code-ink);padding:5px 12px;border-radius:7px 7px 0 0}
+  .side{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px}
+  .side h3{font-size:17px;margin-bottom:8px}
+  .side ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .side code,.lede code,.tip code{font:500 12.5px var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .tip{margin:0;font-size:14px;color:var(--muted)}
+  </style>
+  <style>
+  .ln{padding:0 14px;white-space:pre;transition:background .25s}
+  .ln .tag{float:right;margin-left:14px;font:500 11px var(--sans);color:var(--code-dim)}
+  .ln.hl{background:rgba(240,168,104,.18)}
+  .ln.gone{text-decoration:line-through;opacity:.45;background:rgba(220,80,80,.16)}
+  .ln.new{background:rgba(60,196,180,.14);animation:pop .4s}
+  @keyframes pop{from{opacity:0;transform:translateX(-6px)}}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button{padding:7px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font-weight:500;font-size:14px}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .chip{display:flex;flex-direction:column;gap:2px;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);animation:pop .35s both}
+  .chip b{font:500 15px var(--mono)}.chip i{font:normal 11px var(--sans);color:var(--muted)}
+  .chip.k{border-color:var(--hot)}.chip.k i{color:var(--hot)}.chip.id{border-color:var(--accent)}.chip.id i{color:var(--accent)}
+  .picker{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  .picker button{text-align:left;font:400 13px var(--mono);padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+  .picker button[aria-pressed="true"]{border-color:var(--accent);background:var(--surface);box-shadow:inset 3px 0 0 var(--accent)}
+  .map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+  @media (max-width:760px){.map{grid-template-columns:minmax(0,1fr)}}
+  .map .code .ln{cursor:pointer}
+  .map .ln.on{background:rgba(240,168,104,.24);box-shadow:inset 3px 0 0 #f0a868}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+  table.mc{border-collapse:collapse;width:100%;font:400 13px var(--mono)}
+  table.mc th{text-align:left;font:600 12px var(--sans);color:var(--muted);padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+  table.mc td{padding:5px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.mc tr:last-child td{border-bottom:0}
+  .by span{display:inline-block;margin-right:5px}
+  .by .ph{background:var(--hotbg);color:var(--hot);border-radius:3px;padding:0 2px}
+  .by .pt{background:var(--okbg);color:var(--ok);border-radius:3px;padding:0 2px;font-weight:500}
+  .obj{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:13.5px}
+  .obj>div{padding:9px 12px;border-bottom:1px solid var(--line)}.obj>div:last-child{border:0}
+  .obj b{font-family:var(--mono);font-weight:500}
+  .obj small{display:block;color:var(--muted);font-size:12.5px}
+  .obj .u{background:var(--hotbg)}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+  .flow .box{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:500 13px var(--mono)}
+  .flow .arr{color:var(--muted)}
+  </style>
+  <style>
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;opacity:.38;transition:opacity .4s,border-color .4s,background .4s}
+  .steps li.on{opacity:1;border-color:var(--accent);background:var(--bg)}
+  .steps .no{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:600 12px var(--mono)}
+  .steps li.on .no{background:var(--accent);color:var(--accent-ink)}
+  .steps small{display:block;color:var(--muted);font-size:13px}
+  .term{background:var(--code-bg);color:var(--code-ink);border-radius:14px;font:400 14px/1.6 var(--mono);padding:14px 16px;min-height:9em}
+  .term .p{color:#7fd1c6}
+  .mem{display:flex;flex-direction:column;gap:4px}
+  .seg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 12px;border-radius:8px;border:1px dashed var(--line);color:var(--muted);text-align:left;background:transparent;opacity:.35;transition:all .4s}
+  .seg b{font:600 14px var(--sans);color:inherit}.seg span{font:400 12px var(--mono)}
+  .seg.in{opacity:1;border-style:solid;color:var(--ink);background:var(--bg)}
+  .seg.sel{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+  .seg.gap{border:0;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px);min-height:26px;opacity:.7;padding:0}
+  .info{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px}
+  .info h3{font-size:17px;margin-bottom:6px}
+  .perm{font:500 12px var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  </style>
+  <style>
+  .stack{display:flex;flex-direction:column;gap:4px;font:400 13px var(--mono)}
+  .srow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+  .srow .a{color:var(--muted);font-size:12px}
+  .srow .l{font:500 12.5px var(--sans)}
+  .srow .l em{font:normal 12px var(--mono);color:var(--muted);display:block}
+  .srow .v{font-weight:500;text-align:right}
+  .srow.junk .v{color:var(--hot)}
+  .srow.free{border-style:dashed;opacity:.5}
+  .srow.stale{opacity:.6;border-style:dashed}
+  .srow.flash{animation:flash 1.1s}
+  .tg{font:600 10.5px var(--mono);padding:1px 6px;border-radius:4px;background:var(--accent);color:var(--accent-ink);margin-left:4px}
+  @keyframes flash{0%{background:var(--hotbg);border-color:var(--hot)}100%{background:var(--surface)}}
+  .cpu{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,1.1fr);gap:14px}
+  @media (max-width:1020px){.cpu{grid-template-columns:minmax(0,1fr)}}
+  .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .col h4{font-size:15px}
+  .irow{display:grid;grid-template-columns:78px 1fr;gap:2px 8px;padding:5px 9px;border-radius:7px;border:1px solid transparent;font:400 12.5px var(--mono)}
+  .irow .b{grid-column:2;color:var(--code-dim);font-size:11px}
+  .irow.past{opacity:.45}
+  .irow.cur{border-color:var(--accent);background:var(--bg);box-shadow:inset 4px 0 0 var(--accent)}
+  .irow .ad{color:var(--muted)}
+  .imem{background:var(--code-bg);color:var(--code-ink);border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:1px}
+  .imem .irow.cur{background:#1a2b36}
+  .phases{display:flex;gap:6px}
+  .phases span{flex:1;text-align:center;padding:6px 4px;border-radius:7px;border:1px solid var(--line);font:600 13px var(--sans);color:var(--muted)}
+  .phases span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .regs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .reg{padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);display:flex;justify-content:space-between;gap:8px;font:500 13px var(--mono)}
+  .reg i{font:normal 600 12px var(--sans);color:var(--muted)}
+  .reg.flash{animation:flash 1.1s}
+  .reg.wide{grid-column:1/-1}
+  .narr{padding:14px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:14px;min-height:6.2em}
+  .alu{font:500 13px var(--mono);padding:6px 10px;border:1px dashed var(--line);border-radius:7px;color:var(--muted)}
+  .alu b{color:var(--ink)}
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13.5px}
+  @media (max-width:760px){.cards3{grid-template-columns:minmax(0,1fr)}}
+  .cards3>div{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+  .cards3 .used{border-color:var(--accent)}
+  .cards3 b{display:block;font:600 14px var(--sans)}
+  .recap{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+  .recap button{width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:13.5px}
+  .recap button:hover{border-color:var(--accent)}
+  .recap b{display:block;font-size:14px}
+  .recap span{color:var(--muted)}
+  </style>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hex=(n,w=8)=>'0x'+n.toString(16).toUpperCase().padStart(w,'0');
+const hb=b=>b.toString(16).toUpperCase().padStart(2,'0');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let A=12,B=30,stage=0,runId=0;
+const later=(fn,ms)=>{const id=runId;return setTimeout(()=>{if(id===runId)fn()},reduce?0:ms)};
+
+/* ---------- the example program ---------- */
+const srcLines=()=>['#include <stdio.h>','','/* Add two numbers */','int main(void) {',`    int a = ${A};`,`    int b = ${B};`,'    int sum = a + b;','    printf("Sum = %d\\n", sum);','    return 0;','}'];
+const imm=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];
+const TEXT0=0x401126,LC0=0x402004,PLT=0x401030;
+function build(){
+  const ins=[
+    {asm:'push rbp',b:[0x55],c:4},
+    {asm:'mov rbp, rsp',b:[0x48,0x89,0xE5],c:4},
+    {asm:'sub rsp, 16',b:[0x48,0x83,0xEC,0x10],c:4},
+    {asm:`mov DWORD PTR [rbp-4], ${A}`,b:[0xC7,0x45,0xFC,...imm(A)],c:5},
+    {asm:`mov DWORD PTR [rbp-8], ${B}`,b:[0xC7,0x45,0xF8,...imm(B)],c:6},
+    {asm:'mov edx, DWORD PTR [rbp-4]',b:[0x8B,0x55,0xFC],c:7},
+    {asm:'mov eax, DWORD PTR [rbp-8]',b:[0x8B,0x45,0xF8],c:7},
+    {asm:'add eax, edx',b:[0x01,0xD0],c:7},
+    {asm:'mov DWORD PTR [rbp-12], eax',b:[0x89,0x45,0xF4],c:7},
+    {asm:'mov esi, DWORD PTR [rbp-12]',b:[0x8B,0x75,0xF4],c:8},
+    {asm:'lea rdi, [rip+.LC0]',b:[0x48,0x8D,0x3D,0,0,0,0],c:8,rel:'lea'},
+    {asm:'mov eax, 0',b:[0xB8,0,0,0,0],c:8},
+    {asm:'call printf',b:[0xE8,0,0,0,0],c:8,rel:'call'},
+    {asm:'mov eax, 0',b:[0xB8,0,0,0,0],c:9},
+    {asm:'leave',b:[0xC9],c:10},
+    {asm:'ret',b:[0xC3],c:10}];
+  let ad=TEXT0;
+  ins.forEach(i=>{i.addr=ad;ad+=i.b.length;
+    i.linked=i.b.slice();
+    if(i.rel==='lea'){i.target=LC0;i.rel32=LC0-(i.addr+i.b.length);i.linked.splice(3,4,...imm(i.rel32))}
+    if(i.rel==='call'){i.target=PLT;i.rel32=PLT-(i.addr+i.b.length);i.linked.splice(1,4,...imm(i.rel32))}});
+  return ins;
+}
+let INS=build();
+const textSize=()=>INS.reduce((n,i)=>n+i.b.length,0);
+
+/* ---------- highlighting ---------- */
+function hlC(src){
+  const re=/(\/\*[\s\S]*?(?:\*\/|$))|(#include)|(<[a-z.]+>)|("(?:[^"\\\n]|\\.)*"?)|\b(int|void|return)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()/g;
+  let out='',last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    const c=m[1]?'cm':m[2]?'pp':(m[3]||m[4])?'st':m[5]?'kw':m[6]?'nu':'fn';
+    out+=`<span class="${c}">${esc(m[0])}</span>`;last=re.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+function hlAsm(t){
+  const [op,...r]=t.split(' ');
+  const rest=esc(r.join(' ')).replace(/(?<![\w.])(\d+)/g,'<span class="nu">$1</span>').replace(/\b(rax|rbp|rsp|rdi|rip|eax|edx|esi)\b/g,'<span class="rg">$1</span>');
+  return `<span class="op">${op}</span> ${rest}`;
+}
+const bytesHtml=(b,cls)=>b.map((x,k)=>`<span class="${cls&&cls(k)||''}">${hb(x)}</span>`).join('');
+
+/* ---------- stage definitions ---------- */
+const stages=[
+ {name:'Writing the program',short:'Write',actor:'You, in an editor',cmd:'vi add.c',
+  blurb:'A C program starts as plain text. Nothing here is a computer instruction yet, only characters a human can read. Change a and b in the box above to try other numbers.',render:s1},
+ {name:'Preprocessing',short:'Preprocess',actor:'The preprocessor',cmd:'gcc -E add.c -o add.i',
+  blurb:'Before real compiling, a text-only pass handles every line that starts with #. It pastes the header into your file and removes comments. It does no checking of C itself.',render:s2},
+ {name:'Compilation',short:'Compile',actor:'The compiler',cmd:'gcc -S add.i -o add.s',
+  blurb:'The compiler reads the text, checks it follows C rules, and translates each statement into assembly, a readable form of the instructions this CPU understands.',render:s3},
+ {name:'Object file creation',short:'Object file',actor:'Assembler and linker',cmd:'gcc -c add.s -o add.o && gcc add.o -o a.out',
+  blurb:'The assembler turns assembly into raw machine code bytes. The linker then joins that code with the C library and fixes the addresses the assembler had to leave blank.',render:s4},
+ {name:'Running',short:'Run',actor:'The shell and the kernel',cmd:'./a.out',
+  blurb:'Typing the program name asks the operating system to start a new process. The shell clones itself, then the clone is replaced by your program.',render:s5},
+ {name:'Loading into memory',short:'Load',actor:'The OS loader',cmd:null,
+  blurb:'The program on disk is only a file. The loader copies its parts into RAM and sets permissions on each region. Click a region to see what lives there.',render:s6},
+ {name:'Memory allocation',short:'Allocate',actor:'The stack, at run time',cmd:null,
+  blurb:'Variables need space before they hold values. For local variables like a, b and sum, allocation is a single subtraction on the stack pointer.',render:s7},
+ {name:'Fetch, decode, execute',short:'Execute',actor:'The CPU',cmd:null,
+  blurb:'The CPU repeats one loop for every instruction: fetch the bytes at the address in RIP, decode them, execute them. Step through all sixteen instructions of main and watch registers and the stack change.',render:s8},
+ {name:'Output in the console',short:'Output',actor:'printf, the kernel and the terminal',cmd:null,
+  blurb:'The text travels from printf through the kernel to your terminal. Then main returns and the process ends.',render:s9}
+];
+
+/* ---------- shell ---------- */
+function show(i){
+  runId++;stage=Math.max(0,Math.min(stages.length-1,i));
+  const st=stages[stage];
+  $('#head').innerHTML=`<p class="eyebrow">Step ${stage+1} of ${stages.length} · ${esc(st.actor)}</p><h2>${esc(st.name)}</h2><p class="lede">${esc(st.blurb)}</p>${st.cmd?`<div class="cmd"><span aria-hidden="true">$</span><code>${esc(st.cmd)}</code></div>`:''}`;
+  const body=$('#body');body.innerHTML='';st.render(body);
+  drawFlow();
+  $('#back').disabled=stage===0;
+  $('#next').textContent=stage===stages.length-1?'Start over ↺':'Next: '+stages[stage+1].short+' →';
+}
+$('#back').onclick=()=>{stopTour();show(stage-1)};
+$('#next').onclick=()=>{stopTour();show(stage===stages.length-1?0:stage+1)};
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'){stopTour();show(stage+1)}if(e.key==='ArrowLeft'){stopTour();show(stage-1)}
+});
+for(const id of ['inA','inB']){
+  $('#'+id).addEventListener('input',e=>{
+    const v=parseInt(e.target.value,10);if(isNaN(v))return;
+    const c=Math.max(0,Math.min(999,v));if(id==='inA')A=c;else B=c;
+    INS=build();show(stage);
+  });
+}
+
+/* ---------- 1 · write ---------- */
+function s1(el){
+  const src=srcLines().join('\n'),n=src.split('\n').length;
+  el.innerHTML=`<div class="split"><div><div class="filetab">add.c</div><div class="code editor"><div class="gutter">${Array.from({length:n},(_,i)=>i+1).join('\n')}</div><pre id="ed"></pre></div><div class="row"><button class="btn" id="rep">Replay typing</button></div></div>
+  <aside class="side"><h3>Anatomy of the program</h3><ul>
+  <li><code>#include &lt;stdio.h&gt;</code> asks for the declaration of <code>printf</code>.</li>
+  <li><code>int main(void)</code> is where your code begins.</li>
+  <li><code>int a = ${A};</code> and <code>int b = ${B};</code> create two whole-number variables.</li>
+  <li><code>sum = a + b</code> adds them and keeps the answer in <code>sum</code>.</li>
+  <li><code>printf(...)</code> prints text to the console. <code>%d</code> is replaced by the value of <code>sum</code>.</li>
+  <li><code>return 0;</code> tells the OS the program succeeded.</li></ul></aside></div>`;
+  let k=0;const draw=()=>{$('#ed').innerHTML=hlC(src.slice(0,k))+(k<src.length?'<span class="caret"></span>':'')};
+  const tick=()=>{k=Math.min(src.length,k+2);draw();if(k<src.length)later(tick,22)};
+  const start=()=>{k=0;if(reduce){k=src.length;draw()}else tick()};
+  start();
+  $('#rep').onclick=()=>{runId++;start()};
+}
+
+/* ---------- 2 · preprocess ---------- */
+function s2(el){
+  const L=srcLines();
+  const right=[['# 1 "add.c"',''],['# 1 "/usr/include/stdio.h" 1 3 4','start of stdio.h'],['typedef unsigned long size_t;',''],['typedef struct _IO_FILE FILE;',''],
+    ['extern int printf (const char *__restrict __format, ...);','what the compiler needs'],['/* ... hundreds more lines from stdio.h and the headers it includes ... */',''],
+    ['# 2 "add.c" 2','back in add.c'],['','blank line kept'],['','comment removed'],...L.slice(3).map(t=>[t,''])];
+  el.innerHTML=`<div class="split"><div><div class="filetab">add.c (before)</div><div class="code" id="l2">${L.map((t,i)=>`<div class="ln" data-i="${i}">${hlC(t)||' '}</div>`).join('')}</div></div>
+  <div><div class="filetab">add.i (after, simplified)</div><div class="code" id="r2" style="min-height:20em"></div></div></div>
+  <div class="row"><button class="btn" id="rep">Replay</button><p class="tip" id="tip2" style="margin-left:6px"></p></div>
+  <p class="tip">This program has no <code>#define</code>. If it had one, every use of the name would be replaced with its text in this same pass.</p>`;
+  const r=$('#r2'),tip=$('#tip2');
+  const run=()=>{
+    r.innerHTML='';tip.textContent='';$$('#l2 .ln').forEach(x=>x.className='ln');
+    later(()=>{$('#l2 [data-i="2"]').classList.add('gone');tip.textContent='1. The comment is removed.'},500);
+    later(()=>{$('#l2 [data-i="0"]').classList.add('hl');tip.textContent='2. #include is replaced by the whole text of stdio.h.'},1400);
+    right.forEach(([t,g],k)=>later(()=>{
+      const d=document.createElement('div');d.className='ln new';d.innerHTML=(g?`<span class="tag">${esc(g)}</span>`:'')+(hlC(t)||' ');r.appendChild(d);
+      if(k===right.length-1)tip.textContent='3. The result is still C, just longer, and goes to the compiler.';
+    },2200+k*170));
+  };
+  run();$('#rep').onclick=()=>{runId++;run()};
+}
+
+/* ---------- 3 · compile ---------- */
+function tokenize(line){
+  const re=/\s*(\d+|[A-Za-z_]\w*|"(?:[^"\\]|\\.)*"|[=+;(),{}])/g,out=[];let m;
+  while((m=re.exec(line))){const t=m[1];
+    const k=/^(int|void|return)$/.test(t)?['keyword','k']:/^\d/.test(t)?['number','']:/^"/.test(t)?['string','']:/^\w/.test(t)?['identifier','id']:['punctuation',''];
+    out.push([t,...k]);}
+  return out;
+}
+function s3(el){
+  let tab=0,pick=6;
+  const L=srcLines();
+  const draw=()=>{
+    const names=['1 Tokens','2 Syntax tree','3 Assembly'];
+    let h=`<div class="tabs" role="tablist">${names.map((n,i)=>`<button role="tab" aria-selected="${i===tab}" data-t="${i}">${n}</button>`).join('')}</div>`;
+    if(tab===0){
+      h+=`<div class="split"><div><p class="tip">Lexing: the compiler cuts a line into tokens, the smallest meaningful pieces. Pick a line.</p><div class="chips" id="chips">${tokenize(L[pick]).map(([t,c,k],i)=>`<div class="chip ${k}" style="animation-delay:${reduce?0:i*70}ms"><b>${esc(t)}</b><i>${c}</i></div>`).join('')}</div></div>
+      <div class="picker">${L.slice(3,9).map((t,i)=>`<button data-p="${i+3}" aria-pressed="${pick===i+3}">${esc(t.trim())}</button>`).join('')}</div></div>`;
+    }else if(tab===1){
+      h+=`<p class="tip">Parsing: tokens are arranged into a tree that shows how the statements nest. A syntax error would be reported here.</p><div class="code" style="padding:14px"><pre>FunctionDecl  main() -> int
+└─ CompoundStmt
+   ├─ VarDecl  a : int = ${A}
+   ├─ VarDecl  b : int = ${B}
+   ├─ VarDecl  sum : int
+   │   └─ BinaryOp  '+'
+   │       ├─ a
+   │       └─ b
+   ├─ Call  printf("Sum = %d\\n", sum)
+   └─ Return  0</pre></div>`;
+    }else{
+      const cl=L.slice(3).map((t,i)=>`<div class="ln" tabindex="0" data-c="${i+4}"><span class="tag">${i+4}</span>${hlC(t)||' '}</div>`).join('');
+      const al=INS.map(i=>`<div class="ln" tabindex="0" data-c="${i.c}">${hlAsm(i.asm)}</div>`).join('');
+      h+=`<p class="tip">Code generation: each C statement becomes one or more instructions. Hover or focus a line to see its partner.</p><div class="map"><div class="code">${cl}</div><div class="code"><div class="ln" style="color:#7b8f9d">main:</div>${al}</div></div>
+      <p class="tip" style="margin-top:10px">Compiled without optimization, so the addition happens at run time. With <code>-O2</code> the compiler would notice ${A}+${B} is always ${A+B} and store the answer directly.</p>`;
+    }
+    el.innerHTML=h;
+    $$('[data-t]',el).forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
+    $$('[data-p]',el).forEach(b=>b.onclick=()=>{pick=+b.dataset.p;draw()});
+    if(tab===2){
+      const set=c=>$$('.map .ln[data-c]',el).forEach(x=>x.classList.toggle('on',c!=null&&x.dataset.c==c));
+      $$('.map .ln[data-c]',el).forEach(x=>{x.onmouseenter=x.onfocus=()=>set(x.dataset.c);x.onmouseleave=x.onblur=()=>set(null)});
+    }
+  };
+  draw();
+}
+
+/* ---------- 4 · object file / link ---------- */
+function s4(el){
+  let tab=0;
+  const draw=()=>{
+    let h=`<div class="tabs" role="tablist">${['1 Assemble to add.o','2 Link to executable'].map((n,i)=>`<button role="tab" aria-selected="${i===tab}" data-t="${i}">${n}</button>`).join('')}</div>`;
+    if(tab===0){
+      const rows=INS.map(i=>{const n=i.b.length;const ph=i.rel?(k=>k>=n-4?'ph':''):null;
+        return `<tr><td>${hex(i.addr-TEXT0,4)}</td><td class="by">${bytesHtml(i.b,ph)}</td><td>${hlAsm(i.asm)}</td></tr>`}).join('');
+      h+=`<div class="split"><div><div class="scroll"><table class="mc"><thead><tr><th>Offset</th><th>Machine code (hex)</th><th>Assembly</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="tip" style="margin-top:8px">Each instruction becomes 1 to 7 bytes. The orange <span class="by"><span class="ph">00 00 00 00</span></span> bytes are blanks: the assembler does not yet know where <code>printf</code> or the text <code>"Sum = %d"</code> will live.</p></div>
+      <div class="obj" aria-label="Contents of add.o"><div><b>add.o</b><small>ELF relocatable object file</small></div>
+      <div><b>.text</b> · ${textSize()} bytes<small>the machine code at left</small></div>
+      <div><b>.rodata</b> · 10 bytes<small>"Sum = %d\\n" plus a terminating zero byte</small></div>
+      <div><b>.symtab</b><small>main: defined here, offset 0</small></div>
+      <div class="u"><b>printf</b> · UNDEFINED<small>not in this file. Someone else must supply it.</small></div>
+      <div><b>.rela.text</b> · 2 entries<small>notes telling the linker which blanks to fill</small></div></div></div>`;
+    }else{
+      const ch=INS.filter(i=>i.rel);
+      const rows=INS.map(i=>{const n=i.b.length;const pt=i.rel?(k=>k>=n-4?'pt':''):null;
+        return `<tr><td>${hex(i.addr)}</td><td class="by">${bytesHtml(i.linked,pt)}</td><td>${hlAsm(i.asm)}</td></tr>`}).join('');
+      h+=`<div class="flow"><span class="box">add.o</span><span class="arr">+</span><span class="box">crt1.o (startup code)</span><span class="arr">+</span><span class="box">libc.so.6 (printf lives here)</span><span class="arr">→ ld →</span><span class="box">a.out (executable)</span></div>
+      <div class="split"><div><div class="scroll"><table class="mc"><thead><tr><th>Address</th><th>Machine code (hex)</th><th>Assembly</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="side"><h3>Filling the blanks</h3><ul>
+      <li>The linker now knows final addresses, so <code>.text</code> starts at ${hex(TEXT0)}.</li>
+      <li><code>lea</code> gets ${hex( ch[0].rel32>>>0)}: the distance from the next instruction (${hex(ch[0].addr+7)}) to the text at ${hex(LC0)}.</li>
+      <li><code>call</code> gets ${hex(ch[1].rel32>>>0)}: the distance to a small stub at ${hex(PLT)}. The stub finds <code>printf</code> inside libc when the program loads.</li>
+      <li>Rule: <code>blank = target − address of next instruction</code>.</li></ul></div></div>`;
+    }
+    el.innerHTML=h;
+    $$('[data-t]',el).forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
+  };
+  draw();
+}
+
+/* ---------- 5 · running ---------- */
+function s5(el){
+  const steps=[['You press Enter','The shell (bash) reads the line ./a.out and sees it is a path to a file, not a built-in command.'],
+    ['The shell calls fork()','The kernel makes a near-copy of the shell. Now there are two processes. The copy gets its own ID, PID 4821.'],
+    ['The copy calls execve("./a.out")','Ask the kernel to throw away this process\'s memory and run a different program in it.'],
+    ['The kernel checks the file','It opens a.out, confirms the first bytes are 7F 45 4C 46 ("ELF") and that you may execute it.'],
+    ['A process is created for it','The kernel reserves an address space for PID 4821 and hands the file to the loader. Next stage.']];
+  el.innerHTML=`<div class="split"><ol class="steps" id="st">${steps.map(([t,d],i)=>`<li><span class="no">${i+1}</span><div><b>${esc(t)}</b><small>${esc(d)}</small></div></li>`).join('')}</ol>
+  <div><div class="term" id="tm"></div><div class="row"><button class="btn" id="rep">Replay</button></div></div></div>`;
+  const tm=$('#tm');
+  const run=()=>{
+    $$('#st li').forEach(l=>l.classList.remove('on'));tm.innerHTML='<span class="p">user@host</span>:<span class="p">~</span>$ <span class="caret"></span>';
+    later(()=>{tm.innerHTML='<span class="p">user@host</span>:<span class="p">~</span>$ ./a.out<span class="caret"></span>'},500);
+    steps.forEach((s,i)=>later(()=>{
+      $$('#st li')[i].classList.add('on');
+      const logs=['','[bash 4012] fork() -> 4821','[4821] execve("./a.out", ...)','[kernel] ELF header ok, x-bit set','[kernel] new address space for PID 4821'];
+      if(i>0)tm.innerHTML=tm.innerHTML.replace('<span class="caret"></span>','')+'\n'.replace('\n','<br>')+`<span style="color:#7b8f9d">${esc(logs[i])}</span>`;
+    },1100+i*1300));
+  };
+  run();$('#rep').onclick=()=>{runId++;run()};
+}
+
+/* ---------- 6 · loading ---------- */
+function s6(el){
+  const segs=[
+   {id:'stack',n:'Stack',r:'0x7FFC3A00 and up, grows downward',p:'rw-',d:'Created by the kernel. Holds the frame of main with its local variables. The next stage allocates it.'},
+   {gap:1},
+   {id:'libc',n:'Shared library: libc.so.6',r:'0x7F3C1A000000',p:'r-x',d:'The dynamic linker maps the C library here. printf is inside it, reached through the stub at '+hex(PLT)+'. Many processes share one copy of this code.'},
+   {gap:1},
+   {id:'heap',n:'Heap',r:'0x01E3A000, grows upward',p:'rw-',d:'Space for malloc(). Empty here because this program never calls it.'},
+   {id:'bss',n:'.bss',r:'0x404028',p:'rw-',d:'Global variables with no initial value. The loader fills the region with zeros. This program has none.'},
+   {id:'data',n:'.data',r:'0x404018',p:'rw-',d:'Global variables with an initial value, copied from the file. This program has none.'},
+   {id:'rodata',n:'.rodata',r:hex(0x402000),p:'r--',d:'Read-only constants. The string "Sum = %d\\n" is stored at '+hex(LC0)+'. Writing here would crash the program.'},
+   {id:'text',n:'.text',r:hex(0x401000),p:'r-x',d:`Your machine code, copied from the file: ${textSize()} bytes of main starting at ${hex(TEXT0)}. Executable but not writable.`}];
+  el.innerHTML=`<div class="split"><div class="mem" id="mem" role="list"><p class="tip" style="margin:0 0 4px">High addresses at the top</p>${segs.map(s=>s.gap?'<div class="seg gap" aria-hidden="true"></div>':`<button class="seg" role="listitem" data-id="${s.id}"><b>${esc(s.n)}</b><span>${esc(s.r)}</span></button>`).join('')}</div>
+  <div><div class="info" id="info"><h3>Waiting for the loader</h3><p style="margin:0">Regions appear in the order the loader sets them up.</p></div><div class="row"><button class="btn" id="rep">Replay loading</button></div>
+  <p class="tip" style="margin-top:12px">Addresses are typical for a small non-PIE Linux program. Real ones vary from run to run.</p></div></div>`;
+  const sel=id=>{const s=segs.find(x=>x.id===id);$$('.seg',el).forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
+    $('#info').innerHTML=`<h3>${esc(s.n)} <span class="perm">${s.p}</span></h3><p style="margin:0">${esc(s.d)}</p>`};
+  const order=['text','rodata','data','bss','heap','libc','stack'];
+  const run=()=>{
+    $$('.seg',el).forEach(b=>b.classList.remove('in','sel'));
+    order.forEach((id,i)=>later(()=>{$(`.seg[data-id="${id}"]`).classList.add('in');sel(id)},500+i*750));
+  };
+  $$('.seg[data-id]',el).forEach(b=>b.onclick=()=>{b.classList.add('in');sel(b.dataset.id)});
+  run();$('#rep').onclick=()=>{runId++;run()};
+}
+
+/* ---------- stack helpers (stages 7 and 8) ---------- */
+const BASE=0x7FFC3A30,RET=0x7F3C1A029D90,CALLER_RBP=0x7FFC3A60;
+const SLOTS=[[8,'return address','[rbp+8]'],[0,'saved RBP','[rbp]'],[-4,'a','[rbp-4]'],[-8,'b','[rbp-8]'],[-12,'sum','[rbp-12]'],[-16,'padding','[rbp-16]']];
+const fmtMem=m=>m.t==='ptr'?hex(m.v,m.v>0xFFFFFFFF?12:8):String(m.v);
+function stackHTML(s){
+  return '<div class="stack">'+SLOTS.map(([o,lab,rb])=>{
+    const a=BASE+o,m=s.mem[a],alloc=a>=s.rsp;let v,c='';
+    if(alloc){if(!m||m.t==='junk'){v='?? garbage';c='junk'}else v=fmtMem(m)}
+    else if(m&&m.t!=='junk'){v='stale '+fmtMem(m);c='stale'}else{v='not allocated';c='free'}
+    const tags=(s.rsp===a?'<span class="tg">RSP</span>':'')+(s.rbp===a?'<span class="tg">RBP</span>':'');
+    return `<div class="srow ${c}${s.memch===a?' flash':''}"><span class="a">${hex(a)}</span><span class="l">${lab}<em>${rb}</em></span><span class="v">${v}${tags}</span></div>`}).join('')+'</div>';
+}
+
+/* ---------- 7 · allocation ---------- */
+function s7(el){
+  const infos=['Before main runs, the call that entered main pushed a return address. RSP points at it. That is the top of the stack.',
+   'push rbp saves the caller\'s base pointer, then RBP is set equal to RSP. A new frame for main begins at '+hex(BASE)+'.',
+   'sub rsp, 16 moves RSP down by 16 bytes. That reserves room for a, b and sum (4 bytes each) plus 4 bytes of alignment padding. Allocation is that single subtraction.',
+   'The compiler already decided where each name lives: a at RBP−4, b at RBP−8, sum at RBP−12. The bytes still hold leftover garbage. Values arrive in the next stage.'];
+  const stateAt=k=>{
+    const mem={[BASE+8]:{t:'ptr',v:RET}};let rsp=BASE+8,rbp=CALLER_RBP,memch=null;
+    if(k>=1){rsp=BASE;rbp=BASE;mem[BASE]={t:'ptr',v:CALLER_RBP};memch=BASE}
+    if(k>=2){rsp=BASE-16;memch=null}
+    return {mem,rsp,rbp,memch};
+  };
+  let k=0;
+  el.innerHTML=`<div class="split"><div><div id="stk"></div></div><div style="display:flex;flex-direction:column;gap:12px"><div class="info" id="inf"></div><div class="ctrl"><button class="btn" id="b7">← Previous</button><button class="btn pri" id="n7">Next allocation →</button><button class="btn" id="r7">Replay</button></div>
+  <div class="cards3"><div class="used"><b>Stack</b>Automatic. Local variables like a, b, sum. Freed when the function returns. Used here.</div><div><b>Static (.data/.bss)</b>Globals. Exist for the whole run. None here.</div><div><b>Heap</b>Manual, with malloc and free. None here.</div></div></div></div>`;
+  const draw=()=>{$('#stk').innerHTML=stackHTML(stateAt(k));$('#inf').innerHTML=`<h3>Step ${k+1} of 4</h3><p style="margin:0">${esc(infos[k])}</p>`;$('#b7').disabled=k===0;$('#n7').disabled=k===3};
+  $('#b7').onclick=()=>{runId++;k=Math.max(0,k-1);draw()};
+  $('#n7').onclick=()=>{runId++;k=Math.min(3,k+1);draw()};
+  const run=()=>{k=0;draw();for(let i=1;i<4;i++)later(()=>{k=i;draw()},i*1700)};
+  $('#r7').onclick=()=>{runId++;run()};
+  run();
+}
+
+/* ---------- 8 · CPU ---------- */
+const DECODE={push:'Stack operation. The control unit will lower RSP and write to memory.',mov:'Data move. Copy a value between a register, a constant and memory.',sub:'Arithmetic. The ALU will subtract.',add:'Arithmetic. The ALU will add.',lea:'Address calculation. Computes an address without reading memory.',call:'Control transfer. Jump to another function and come back after.',leave:'Frame teardown. Undoes the push rbp / mov rbp, rsp pair.',ret:'Control transfer. Return to whoever called main.'};
+function newCpu(){return {idx:0,next:'fetch',phase:null,rip:INS[0].addr,rsp:BASE+8,rbp:CALLER_RBP,eax:null,edx:null,esi:null,rdi:null,
+  mem:{[BASE+8]:{t:'ptr',v:RET}},memch:null,ir:null,out:'',done:false,changed:[],alu:'',note:'Press Step to run the first phase: fetch the instruction at the address in RIP.'};}
+function execute(s,i){
+  const sum=A+B,out=`Sum = ${sum}\n`,at=o=>BASE+o,sv=(o,v)=>{s.mem[at(o)]={t:'int',v};s.memch=at(o)};
+  s.memch=null;
+  switch(s.idx){
+    case 0:s.rsp-=8;s.mem[s.rsp]={t:'ptr',v:s.rbp};s.memch=s.rsp;return {t:`RSP drops by 8 to ${hex(s.rsp)}. The caller's RBP (${hex(s.rbp)}) is written there so it can be restored later.`,ch:['rsp']};
+    case 1:s.rbp=s.rsp;return {t:`RBP is set equal to RSP (${hex(s.rbp)}). It stays fixed for the whole function, so variables can be addressed as RBP minus an offset.`,ch:['rbp']};
+    case 2:s.rsp-=16;[-4,-8,-12,-16].forEach(o=>s.mem[at(o)]={t:'junk'});return {t:`RSP drops 16 more bytes to ${hex(s.rsp)}. Space for a, b and sum now exists, but nothing was written, so it holds garbage.`,ch:['rsp']};
+    case 3:sv(-4,A);return {t:`The constant ${A} is written to RBP−4 (${hex(at(-4))}). That is variable a.`,ch:[]};
+    case 4:sv(-8,B);return {t:`The constant ${B} is written to RBP−8 (${hex(at(-8))}). That is variable b.`,ch:[]};
+    case 5:s.edx=A;return {t:`EDX gets a (${A}), read from stack memory. The CPU can only calculate on registers, so values are loaded first.`,ch:['edx']};
+    case 6:s.eax=B;return {t:`EAX gets b (${B}), read from stack memory.`,ch:['eax']};
+    case 7:s.eax=sum;return {t:`The ALU adds EDX to EAX. EAX is now ${sum}.`,ch:['eax'],alu:`${B} + ${A} = ${sum}`};
+    case 8:sv(-12,sum);return {t:`EAX (${sum}) is written to RBP−12 (${hex(at(-12))}). That is variable sum.`,ch:[]};
+    case 9:s.esi=sum;return {t:`ESI gets sum (${sum}). On x86-64 Linux, the second argument of a function goes in ESI.`,ch:['esi']};
+    case 10:s.rdi=LC0;return {t:`RDI gets the address of the format string (${hex(LC0)}). The first argument goes in RDI.`,ch:['rdi']};
+    case 11:s.eax=0;return {t:'EAX = 0 tells printf that no floating-point values are being passed.',ch:['eax']};
+    case 12:s.out=out;s.eax=out.length;return {t:`Control enters printf in libc. It builds the text "Sum = ${sum}" and calls write() so the kernel prints it. It returns the character count (${out.length}) in EAX. printf's own stack use is not drawn.`,ch:['eax']};
+    case 13:s.eax=0;return {t:'EAX = 0 is main\'s return value.',ch:['eax']};
+    case 14:s.rsp=s.rbp;s.rbp=s.mem[s.rsp].v;s.rsp+=8;return {t:`RSP goes back to RBP, the saved RBP is restored (${hex(s.rbp)}) and RSP rises past it. The locals are now below RSP: abandoned, not erased.`,ch:['rsp','rbp']};
+    default:s.rsp+=8;s.rip=RET;s.done=true;return {t:`The return address is popped into RIP (${hex(RET,12)}). main has returned 0 to the C runtime, which ends the process.`,ch:['rsp','rip']};
+  }
+}
+function s8(el){
+  let s=newCpu(),playing=false;
+  el.innerHTML=`<div class="cpu"><div class="col"><h4>Instruction memory (.text)</h4><div class="imem" id="im"></div></div>
+  <div class="col"><h4>CPU</h4><div class="phases" id="ph"></div><div class="regs" id="rg"></div><div class="alu" id="al"></div><div class="narr" id="nr"></div></div>
+  <div class="col"><h4>Stack memory</h4><div id="sk"></div><h4 style="margin-top:6px">Printed so far</h4><div class="term" style="min-height:3.4em;padding:10px 14px" id="po"></div></div></div>
+  <div class="ctrl"><button class="btn pri" id="bs">Step phase</button><button class="btn" id="bi">Step instruction</button><button class="btn" id="bp">Run</button><button class="btn" id="br">Reset</button></div>`;
+  const R=(k,lab,v,w)=>{const val=v==null?'—':(k==='rip'||k==='rsp'||k==='rbp'||k==='rdi')?hex(v,v>0xFFFFFFFF?12:8):String(v);
+    return `<div class="reg${s.changed.includes(k)?' flash':''}${w?' wide':''}"><i>${lab}</i><span>${val}</span></div>`};
+  const draw=()=>{
+    $('#im').innerHTML=INS.map((i,k)=>`<div class="irow${s.done||k<s.idx?' past':''}${!s.done&&k===s.idx?' cur':''}"><span class="ad">${hex(i.addr)}</span><span>${hlAsm(i.asm)}</span><span class="b">${i.b.map(hb).join(' ')}</span></div>`).join('');
+    $('#ph').innerHTML=['fetch','decode','execute'].map(p=>`<span class="${s.phase===p?'on':''}">${p[0].toUpperCase()+p.slice(1)}</span>`).join('');
+    $('#rg').innerHTML=R('rip','RIP',s.rip)+R('rsp','RSP',s.rsp)+R('rbp','RBP',s.rbp)+R('rdi','RDI',s.rdi)+R('eax','EAX',s.eax)+R('edx','EDX',s.edx)+R('esi','ESI',s.esi)
+      +`<div class="reg wide${s.changed.includes('ir')?' flash':''}"><i>IR</i><span>${s.ir?esc(s.ir.asm):'—'}</span></div>`;
+    $('#al').innerHTML=`ALU: <b>${s.alu||'idle'}</b>`;
+    $('#nr').textContent=s.note;
+    $('#sk').innerHTML=stackHTML(s);
+    $('#po').innerHTML=s.out?esc(s.out.trim()):'<span style="color:#7b8f9d">nothing yet</span>';
+    $('#bs').disabled=s.done;$('#bi').disabled=s.done;$('#bp').textContent=playing?'Pause':'Run';$('#bp').disabled=s.done;
+  };
+  const adv=()=>{
+    if(s.done)return;const i=INS[s.idx];
+    if(s.next==='fetch'){s.ir=i;s.rip=i.addr+i.b.length;s.phase='fetch';s.changed=['rip','ir'];s.alu='';
+      s.note=`Fetch: RIP held ${hex(i.addr)}. That address goes to memory, which returns ${i.b.length} byte${i.b.length>1?'s':''} (${i.b.map(hb).join(' ')}) into the instruction register. RIP then advances to ${hex(s.rip)}.`;s.next='decode';s.memch=null}
+    else if(s.next==='decode'){s.phase='decode';s.changed=['ir'];s.note=`Decode: the bytes ${i.b.map(hb).join(' ')} mean "${i.asm}". ${DECODE[i.asm.split(' ')[0]]}`;s.next='execute'}
+    else{s.phase='execute';const r=execute(s,i);s.note='Execute: '+r.t;s.changed=r.ch;s.alu=r.alu||'';s.next='fetch';if(!s.done)s.idx++}
+  };
+  const loop=()=>{if(!playing)return;if(s.done){playing=false;draw();return}adv();draw();later(loop,420)};
+  $('#bs').onclick=()=>{adv();draw()};
+  $('#bi').onclick=()=>{do{adv()}while(s.next!=='fetch'&&!s.done);draw()};
+  $('#bp').onclick=()=>{playing=!playing;draw();if(playing)later(loop,150)};
+  $('#br').onclick=()=>{runId++;playing=false;s=newCpu();draw()};
+  draw();
+}
+
+/* ---------- 9 · output ---------- */
+function s9(el){
+  const sum=A+B;
+  const path=['printf() fills a text buffer','write(1, "Sum = '+sum+'\\n", '+(String(sum).length+7)+') system call','Kernel passes it to the terminal','Terminal draws it on screen'];
+  const recap=stages.slice(0,8).map((s,i)=>`<li><button data-go="${i}"><b>${i+1}. ${esc(s.name)}</b><span>${esc(s.actor)}</span></button></li>`).join('');
+  el.innerHTML=`<div class="split"><div><div class="term" id="t9" style="min-height:8em"></div>
+  <div class="row"><button class="btn" id="rep">Replay</button><button class="btn" id="try">Try different numbers</button></div></div>
+  <ol class="steps" id="p9">${path.map((p,i)=>`<li><span class="no">${i+1}</span><div><b>${esc(p)}</b></div></li>`).join('')}</ol></div>
+  <div><h3 style="font-size:17px;margin-bottom:10px">The whole journey</h3><ul class="recap" id="rc">${recap}</ul></div>`;
+  const t=$('#t9'),P='<span class="p">user@host</span>:<span class="p">~</span>$ ';
+  const run=()=>{
+    $$('#p9 li').forEach(l=>l.classList.remove('on'));t.innerHTML=P+'./a.out<br>';
+    path.forEach((_,i)=>later(()=>$$('#p9 li')[i].classList.add('on'),500+i*800));
+    later(()=>{t.innerHTML=P+'./a.out<br>'+esc('Sum = '+sum)+'<br>'+P+'<span class="caret"></span>'},500+path.length*800);
+  };
+  run();$('#rep').onclick=()=>{runId++;run()};
+  $('#try').onclick=()=>{$('#inA').focus();$('#inA').select()};
+  $('#rc').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go)});
+}
+
+
+/* ---------- animated flow diagram ---------- */
+const NW=100,GAP=35,X0=10,NY=48,NH=70;
+const nx=i=>X0+i*(NW+GAP), ny=i=>NY+(i%2)*30;
+const EDGE=['add.c','add.i','add.s','a.out','process','memory image','stack frame',''];
+let flowReady=false,pk=null;
+function drawFlow(){
+  const svg=$('#flow');
+  if(!flowReady){
+    flowReady=true;
+    svg.innerHTML=`<defs><marker id="mh" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mh" d="M0 0L10 5L0 10z"/></marker><marker id="mhd" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="mhd" d="M0 0L10 5L0 10z"/></marker></defs><g id="edges"></g><g id="nodes"></g><circle class="packet-glow" id="pg" r="14" cx="0" cy="0"></circle><circle class="packet" id="pk" r="7" cx="0" cy="0"></circle>`;
+    $('#nodes').innerHTML=stages.map((s,i)=>`<g class="fnode" tabindex="0" role="button" data-go="${i}" aria-label="Step ${i+1}: ${esc(s.name)}">
+      <rect class="ring" x="${nx(i)}" y="${ny(i)}" width="${NW}" height="${NH}" rx="16"></rect>
+      <rect x="${nx(i)}" y="${ny(i)}" width="${NW}" height="${NH}" rx="16" style="fill:var(--p${i})"></rect>
+      <text class="num" x="${nx(i)+12}" y="${ny(i)+20}">${String(i+1).padStart(2,'0')}</text>
+      <text class="nm" x="${nx(i)+NW/2}" y="${ny(i)+42}" text-anchor="middle">${esc(s.short)}</text>
+      <text class="ac" x="${nx(i)+NW/2}" y="${ny(i)+59}" text-anchor="middle">${esc(['you','cpp','cc1','as + ld','shell + kernel','OS loader','stack','CPU','terminal'][i])}</text></g>`).join('');
+    $('#edges').innerHTML=EDGE.map((l,i)=>{
+      const x1=nx(i)+NW+4,x2=nx(i+1)-6,y1=ny(i)+NH/2,y2=ny(i+1)+NH/2,m=(x1+x2)/2;
+      return `<g data-e="${i}"><path class="fedge" marker-end="url(#mh)" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"></path><text class="flab" x="${m}" y="${NY-16}">${esc(l)}</text></g>`}).join('');
+    svg.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){stopTour();show(+g.dataset.go)}});
+    svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-go]');if(g){e.preventDefault();stopTour();show(+g.dataset.go)}}});
+  }
+  $$('.fnode',svg).forEach((g,i)=>{g.classList.toggle('done',i<stage);g.classList.toggle('cur',i===stage);i===stage?g.setAttribute('aria-current','step'):g.removeAttribute('aria-current')});
+  $$('[data-e]',svg).forEach(g=>{const d=+g.dataset.e<stage;$$('.fedge,.flab',g).forEach(x=>x.classList.toggle('done',d));$('.fedge',g).setAttribute('marker-end',d?'url(#mhd)':'url(#mh)')});
+  const last=$('[data-e="7"] .flab');if(last)last.textContent='"Sum = '+(A+B)+'"';
+  const cx=nx(stage)+NW/2,cy=ny(stage),tf=`translate(${cx}px,${cy}px)`;
+  for(const id of ['pg','pk']){const c=$('#'+id);if(pk===null)c.style.transition='none';c.style.transform=tf}
+  if(pk===null){void svg.getBoundingClientRect();for(const id of ['pg','pk'])$('#'+id).style.transition=''}
+  pk=cx;
+  const fs=$('#fs'),k=fs.scrollWidth/1200;fs.scrollTo({left:Math.max(0,cx*k-fs.clientWidth/2),behavior:reduce?'auto':'smooth'});
+}
+/* guided tour: plays every stage in turn */
+let tourTimer=null,touring=false;
+const DWELL=[5000,7000,6000,6000,8500,6500,7500,21000,6500];
+function stopTour(){touring=false;clearTimeout(tourTimer);$('#tour').textContent='▶ Play whole flow'}
+function tourStep(){
+  if(!touring)return;
+  if(stage===7){const b=$('#bp');if(b&&!b.disabled&&b.textContent==='Run')b.click()}
+  tourTimer=setTimeout(()=>{if(!touring)return;if(stage>=stages.length-1){stopTour();return}show(stage+1);tourStep()},DWELL[stage]);
+}
+$('#tour').onclick=()=>{
+  if(touring){stopTour();return}
+  touring=true;$('#tour').textContent='❚❚ Pause';
+  show(0);tourStep();
+};
+
+/* ---------- start ---------- */
+const hot=window.claude?.hot;
+function start(d){
+  d=d||{};
+  if(Number.isInteger(d.a)){A=d.a;$('#inA').value=A}
+  if(Number.isInteger(d.b)){B=d.b;$('#inB').value=B}
+  INS=build();show(Number.isInteger(d.stage)?d.stage:0);
+}
+hot?.snapshot?.(()=>({stage,a:A,b:B}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
