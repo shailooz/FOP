@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens in C and C++</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--surface:#fff;--ink:#1f2a44;--muted:#5d6985;--line:#dce1ee;--accent:#4a6fd6;--accent-ink:#fff;--hot:#a85a12;--ok:#1f774f;--shadow:0 1px 2px rgba(31,42,68,.06),0 14px 34px -14px rgba(31,42,68,.22);
+--code-bg:#222a45;--code-ink:#e3e9f7;--code-dim:#8b97b8;
+--k:hsl(215 85% 92%);--i:hsl(140 50% 88%);--c:hsl(45 90% 85%);--s:hsl(25 90% 89%);--o:hsl(350 85% 92%);--p:hsl(260 55% 92%);--x:#fff;
+--disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.55 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 64px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.01em;margin-top:26px}
+h2{font-size:clamp(23px,3vw,30px)}
+h3{font-size:18px;margin-top:14px}
+p{margin:0}
+.home{font-weight:600;font-size:14px;text-decoration:none}
+.intro{margin-top:10px;color:var(--muted);max-width:66ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.toc a:hover{border-color:var(--accent)}
+section{margin-top:56px;scroll-margin-top:20px}
+.theory{max-width:70ch;display:flex;flex-direction:column;gap:12px;margin:12px 0 22px}
+.theory ol,.theory ul{margin:0;padding-left:22px}
+code{font:500 .88em var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:pre-wrap}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(16px,2.6vw,28px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.row.sp{justify-content:space-between}
+.btn{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:7px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-weight:500;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg{font-size:15px;min-height:1.6em}
+.muted{color:var(--muted)}
+.bad{color:var(--hot);font-weight:500}
+.good{color:var(--ok);font-weight:600}
+.scroll{overflow-x:auto;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font:600 13px var(--sans);color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+.t-k{background:var(--k)}.t-i{background:var(--i)}.t-c{background:var(--c)}.t-s{background:var(--s)}.t-o{background:var(--o)}.t-p{background:var(--p)}.t-x{background:var(--x);color:var(--hot)}
+.toks{display:flex;flex-wrap:wrap;gap:8px}
+.tok{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 11px;border:1px solid rgba(31,42,68,.15);border-radius:10px;max-width:100%}
+.tok.t-x{border-color:var(--hot)}
+.tok b{font:500 16px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tok small{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{padding:4px 12px;border-radius:999px;border:1px solid rgba(31,42,68,.15);font-size:13.5px}
+textarea{width:100%;min-height:140px;resize:vertical;font:400 14.5px/1.6 var(--mono);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);tab-size:4}
+.kws{display:flex;flex-wrap:wrap;gap:6px}
+.kws code{padding:3px 9px}
+.cap{font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=search]{font:400 15px var(--mono);padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);min-width:0}
+.ans{font:500 18px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;max-width:240px;min-width:0}
+.q{font:500 clamp(18px,2.8vw,23px)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;font:400 13.5px/1.7 var(--mono);padding:14px 16px;overflow-x:auto;margin:0;white-space:pre}
+.code i{font-style:normal;color:var(--code-dim)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Course"><a class="home" href="index.html">← Fundamentals of Programming</a></nav>
+  <header>
+    <h1>Tokens in C and C++</h1>
+    <p class="intro">A token is the smallest unit of a program that means something to the compiler. A sentence is read as words and punctuation marks rather than letter by letter, and a source file is read as tokens. This lesson covers each kind of token, how the compiler decides where one ends, and where C and C++ differ.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#what">What is a token</a><a href="#try">Tokenizer</a><a href="#kw">Keywords</a><a href="#id">Identifiers</a><a href="#const">Constants</a><a href="#str">Characters and strings</a><a href="#op">Operators</a><a href="#punct">Punctuators</a><a href="#munch">Maximal munch</a><a href="#diff">C and C++</a><a href="#practice">Practice</a>
+    </nav>
+  </header>
+
+  <main>
+  <section id="what">
+    <h2>What is a token?</h2>
+    <div class="theory">
+      <p>The first job of a compiler is <strong>lexical analysis</strong>: breaking the stream of characters into tokens. Grammar rules are then written in terms of tokens, not characters.</p>
+      <p>The statement <code>int total = price * 5;</code> has seven tokens:</p>
+      <div class="toks" id="first"></div>
+      <p>Programming textbooks usually list six kinds:</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Kind</th><th>What it is</th><th>Examples</th></tr></thead>
+      <tbody>
+      <tr><td>Keyword</td><td>A word reserved by the language</td><td><code>int</code> <code>if</code> <code>return</code></td></tr>
+      <tr><td>Identifier</td><td>A name chosen by the programmer or a library</td><td><code>total</code> <code>main</code> <code>printf</code></td></tr>
+      <tr><td>Constant (literal)</td><td>A fixed value written in the code</td><td><code>42</code> <code>3.14</code> <code>'A'</code> <code>0xFF</code></td></tr>
+      <tr><td>String literal</td><td>Text in double quotes</td><td><code>"Hello"</code></td></tr>
+      <tr><td>Operator</td><td>A symbol that computes something</td><td><code>+</code> <code>==</code> <code>&amp;&amp;</code> <code>-&gt;</code></td></tr>
+      <tr><td>Punctuator (special symbol)</td><td>A symbol that structures the code</td><td><code>;</code> <code>,</code> <code>{</code> <code>}</code></td></tr>
+      </tbody></table></div>
+    <div class="theory">
+      <p>The standards group these a little differently. The C standard has five kinds: keyword, identifier, constant, string literal and punctuator, with operators counted among the punctuators. The C++ standard has identifier, keyword, literal, operator and punctuator, so strings are one kind of literal.</p>
+      <p><strong>Not tokens:</strong> spaces, tabs, newlines and comments only separate tokens. A comment is replaced by a single space, so <code>int/*x*/a;</code> means <code>int a;</code>. You need white space only where two tokens would otherwise join: <code>inta</code> is one identifier.</p>
+      <h3>Where tokens come from during translation</h3>
+      <ol>
+        <li>Lines ending in a backslash are joined to the next line.</li>
+        <li>The file is split into <em>preprocessing tokens</em> and white space. Comments become a space.</li>
+        <li>The preprocessor runs: <code>#include</code> and <code>#define</code> are carried out and macros are expanded.</li>
+        <li>Escape sequences are converted and adjacent string literals are joined.</li>
+        <li>Each preprocessing token becomes a token, and the compiler analyses the syntax.</li>
+      </ol>
+      <p class="muted">This is a simplified view of the standard's translation phases. See <a href="flow.html">How a C program runs</a> for the whole journey.</p>
+    </div>
+  </section>
+
+  <section id="try">
+    <h2>Try the tokenizer</h2>
+    <div class="theory"><p>Type any code and see how it splits. Switch language to see the same text read differently.</p></div>
+    <div class="board">
+      <div class="row sp"><div class="tabs" id="lang" role="group" aria-label="Language"><button data-l="c">C (C23)</button><button data-l="cpp">C++ (C++20)</button></div><div class="tabs" id="ex"></div></div>
+      <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Source code to tokenize"></textarea>
+      <p class="msg" id="count" aria-live="polite"></p>
+      <div class="legend" id="legend"></div>
+      <div class="toks" id="out"></div>
+      <p class="muted" style="font-size:13.5px">This is a teaching tokenizer. It does not expand macros, join lines or handle every rare form.</p>
+    </div>
+  </section>
+
+  <section id="kw">
+    <h2>Keywords</h2>
+    <div class="theory">
+      <p>Keywords have a fixed meaning and cannot be used as names. They are case sensitive: <code>int</code> is a keyword, <code>Int</code> is not. <code>main</code>, <code>printf</code> and <code>cout</code> are <strong>not</strong> keywords.</p>
+    </div>
+    <div class="board">
+      <div class="row sp"><div class="tabs" id="kwTab" role="group" aria-label="Keyword set"></div><input type="search" id="kwQ" placeholder="Search a word" aria-label="Search keywords"></div>
+      <p class="msg muted" id="kwMsg" aria-live="polite"></p>
+      <div class="kws" id="kwList"></div>
+    </div>
+    <div class="theory">
+      <p>In C++, <code>final</code>, <code>override</code>, <code>import</code> and <code>module</code> are <em>identifiers with special meaning</em>. They act like keywords only in certain places, so <code>int final = 1;</code> is allowed.</p>
+    </div>
+  </section>
+
+  <section id="id">
+    <h2>Identifiers</h2>
+    <div class="theory">
+      <p>Identifiers name variables, functions, types, labels and macros. The rules are:</p>
+      <ul>
+        <li>Use letters, digits and underscore. Modern standards also allow many Unicode letters.</li>
+        <li>The first character must not be a digit.</li>
+        <li>No spaces or symbols such as <code>-</code>, <code>@</code> or <code>.</code>. The <code>$</code> sign is a compiler extension, not standard.</li>
+        <li>A keyword cannot be used.</li>
+        <li>Case matters: <code>sum</code>, <code>Sum</code> and <code>SUM</code> are three different names.</li>
+      </ul>
+      <p><strong>Reserved names.</strong> Do not create names that start with two underscores, or with an underscore and a capital letter. These belong to the compiler and library. C++ also reserves any name containing two underscores in a row. A leading underscore followed by a small letter is reserved at file (global) scope.</p>
+      <p><strong>Length.</strong> C guarantees at least 63 significant characters for internal names and 31 for external names. C++ recommends at least 1024.</p>
+    </div>
+    <div class="board">
+      <label class="cap" for="idIn">Is it a valid identifier?</label>
+      <input class="ans" id="idIn" value="total_2" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <p class="msg" id="idOut" aria-live="polite"></p>
+      <div class="tabs" id="idEx"></div>
+    </div>
+  </section>
+
+  <section id="const">
+    <h2>Constants (literals)</h2>
+    <div class="theory">
+      <h3>Integer constants</h3>
+      <p>The prefix sets the base and the suffix sets the type. See <a href="numbers.html">Number systems</a> for conversion between bases.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Base</th><th>Prefix</th><th>Twenty-six</th></tr></thead>
+      <tbody>
+      <tr><td>Decimal</td><td>none</td><td><code>26</code></td></tr>
+      <tr><td>Octal</td><td><code>0</code></td><td><code>032</code></td></tr>
+      <tr><td>Hexadecimal</td><td><code>0x</code> <code>0X</code></td><td><code>0x1A</code></td></tr>
+      <tr><td>Binary (C23, C++14)</td><td><code>0b</code> <code>0B</code></td><td><code>0b11010</code></td></tr>
+      </tbody></table></div>
+    <div class="theory">
+      <p>Suffixes: <code>u</code> unsigned, <code>l</code> long, <code>ll</code> long long. They can be combined, as in <code>26ULL</code>. C23 and C++14 let you separate digits with a quote: <code>1'000'000</code>.</p>
+      <h3>Floating constants</h3>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Example</th><th>Meaning</th><th>Type</th></tr></thead>
+      <tbody>
+      <tr><td><code>3.14</code></td><td>ordinary form</td><td><code>double</code></td></tr>
+      <tr><td><code>.5</code> <code>5.</code></td><td>a digit on one side of the point is enough</td><td><code>double</code></td></tr>
+      <tr><td><code>6.02e23</code></td><td>6.02 × 10<sup>23</sup></td><td><code>double</code></td></tr>
+      <tr><td><code>2.5f</code></td><td>suffix f</td><td><code>float</code></td></tr>
+      <tr><td><code>2.5L</code></td><td>suffix L</td><td><code>long double</code></td></tr>
+      <tr><td><code>0x1.8p1</code></td><td>hexadecimal: 1.5 × 2<sup>1</sup> = 3.0 (C99, C++17)</td><td><code>double</code></td></tr>
+      </tbody></table></div>
+    <div class="theory">
+      <p><strong>A minus sign is not part of a constant.</strong> <code>-5</code> is two tokens: the operator <code>-</code> applied to the constant <code>5</code>.</p>
+      <p><strong>Other literals.</strong> <code>true</code>, <code>false</code> and <code>nullptr</code> are keywords that are also literals (C++, and C from C23). Enumeration constants such as <code>RED</code> look like identifiers and are declared with <code>enum</code>.</p>
+      <p><strong>Named constants.</strong> <code>const int N = 10;</code> and <code>#define N 10</code> give names to values. <code>N</code> is an identifier; <code>10</code> is the constant token.</p>
+      <p><strong>User-defined literals (C++11).</strong> A suffix can call your own function, as in <code>12.5_km</code>. The standard library has <code>"text"s</code> and <code>10ms</code>.</p>
+    </div>
+  </section>
+
+  <section id="str">
+    <h2>Character and string literals</h2>
+    <div class="theory">
+      <p>A character constant uses single quotes and a string literal uses double quotes. <code>'A'</code> is one number. <code>"A"</code> is an array of two characters: <code>'A'</code> and the terminating <code>'\0'</code>.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Point</th><th>C</th><th>C++</th></tr></thead>
+      <tbody>
+      <tr><td>Type of <code>'A'</code></td><td><code>int</code></td><td><code>char</code></td></tr>
+      <tr><td>Type of <code>"Hi"</code></td><td><code>char[3]</code></td><td><code>const char[3]</code></td></tr>
+      <tr><td>Raw strings <code>R"(C:\new)"</code></td><td>not available</td><td>C++11</td></tr>
+      <tr><td>Prefixes</td><td><code>L</code> <code>u8</code> <code>u</code> <code>U</code></td><td><code>L</code> <code>u8</code> <code>u</code> <code>U</code></td></tr>
+      </tbody></table></div>
+    <div class="theory">
+      <h3>Escape sequences</h3>
+      <p>A backslash sequence stands for one character that is hard to type.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Escape</th><th>Meaning</th><th>Escape</th><th>Meaning</th></tr></thead>
+      <tbody>
+      <tr><td><code>\n</code></td><td>new line</td><td><code>\t</code></td><td>horizontal tab</td></tr>
+      <tr><td><code>\\</code></td><td>backslash</td><td><code>\"</code></td><td>double quote</td></tr>
+      <tr><td><code>\'</code></td><td>single quote</td><td><code>\0</code></td><td>null character</td></tr>
+      <tr><td><code>\r</code></td><td>carriage return</td><td><code>\a</code></td><td>alert (bell)</td></tr>
+      <tr><td><code>\b</code></td><td>backspace</td><td><code>\f</code></td><td>form feed</td></tr>
+      <tr><td><code>\v</code></td><td>vertical tab</td><td><code>\?</code></td><td>question mark</td></tr>
+      <tr><td><code>\ooo</code></td><td>octal code: <code>\101</code> is A</td><td><code>\xhh</code></td><td>hex code: <code>\x41</code> is A</td></tr>
+      </tbody></table></div>
+    <div class="theory">
+      <p>Adjacent string literals are joined: <code>"Hello, " "world"</code> becomes <code>"Hello, world"</code>. They are two tokens in the source and one string in the program.</p>
+    </div>
+  </section>
+
+  <section id="op">
+    <h2>Operators</h2>
+    <div class="theory"><p>Operators act on operands. They are <strong>unary</strong> (one operand, <code>-x</code>), <strong>binary</strong> (two, <code>a + b</code>) or <strong>ternary</strong> (three, <code>c ? a : b</code>). Rows below run from higher to lower precedence.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Group</th><th>Operators</th><th>Associativity</th></tr></thead>
+      <tbody>
+      <tr><td>Scope (C++)</td><td><code>::</code></td><td>left to right</td></tr>
+      <tr><td>Postfix</td><td><code>()</code> <code>[]</code> <code>.</code> <code>-&gt;</code> <code>x++</code> <code>x--</code></td><td>left to right</td></tr>
+      <tr><td>Unary</td><td><code>++x</code> <code>--x</code> <code>+</code> <code>-</code> <code>!</code> <code>~</code> <code>*</code> <code>&amp;</code> <code>sizeof</code> <code>(type)</code></td><td>right to left</td></tr>
+      <tr><td>Member pointer (C++)</td><td><code>.*</code> <code>-&gt;*</code></td><td>left to right</td></tr>
+      <tr><td>Multiplicative</td><td><code>*</code> <code>/</code> <code>%</code></td><td>left to right</td></tr>
+      <tr><td>Additive</td><td><code>+</code> <code>-</code></td><td>left to right</td></tr>
+      <tr><td>Shift</td><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>left to right</td></tr>
+      <tr><td>Three-way (C++20)</td><td><code>&lt;=&gt;</code></td><td>left to right</td></tr>
+      <tr><td>Relational</td><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>left to right</td></tr>
+      <tr><td>Equality</td><td><code>==</code> <code>!=</code></td><td>left to right</td></tr>
+      <tr><td>Bitwise AND</td><td><code>&amp;</code></td><td>left to right</td></tr>
+      <tr><td>Bitwise XOR</td><td><code>^</code></td><td>left to right</td></tr>
+      <tr><td>Bitwise OR</td><td><code>|</code></td><td>left to right</td></tr>
+      <tr><td>Logical AND</td><td><code>&amp;&amp;</code></td><td>left to right</td></tr>
+      <tr><td>Logical OR</td><td><code>||</code></td><td>left to right</td></tr>
+      <tr><td>Conditional</td><td><code>?:</code></td><td>right to left</td></tr>
+      <tr><td>Assignment</td><td><code>=</code> <code>+=</code> <code>-=</code> <code>*=</code> <code>/=</code> <code>%=</code> <code>&lt;&lt;=</code> <code>&gt;&gt;=</code> <code>&amp;=</code> <code>^=</code> <code>|=</code></td><td>right to left</td></tr>
+      <tr><td>Comma</td><td><code>,</code></td><td>left to right</td></tr>
+      </tbody></table></div>
+    <div class="theory">
+      <p>C++ also has <code>new</code>, <code>delete</code>, <code>typeid</code>, <code>throw</code> and named casts such as <code>static_cast</code>. One symbol can have several meanings: <code>*</code> is multiplication, dereference or part of a pointer declaration. The lexer produces the same token each time, and the parser decides the meaning from context.</p>
+    </div>
+  </section>
+
+  <section id="punct">
+    <h2>Punctuators</h2>
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>Symbol</th><th>Use</th></tr></thead>
+      <tbody>
+      <tr><td><code>;</code></td><td>ends a statement or declaration</td></tr>
+      <tr><td><code>,</code></td><td>separates items in a list</td></tr>
+      <tr><td><code>{</code> <code>}</code></td><td>group a block, a struct body or an initializer</td></tr>
+      <tr><td><code>(</code> <code>)</code></td><td>parameters, conditions and grouping</td></tr>
+      <tr><td><code>[</code> <code>]</code></td><td>array size and subscript</td></tr>
+      <tr><td><code>:</code></td><td>labels, <code>case</code>, bit-fields, and access sections in C++</td></tr>
+      <tr><td><code>...</code></td><td>variable number of arguments</td></tr>
+      <tr><td><code>#</code> <code>##</code></td><td>preprocessor directives, stringizing and token pasting</td></tr>
+      </tbody></table></div>
+    <div class="theory">
+      <p><strong>Alternative spellings.</strong> <em>Digraphs</em> exist for keyboards without some symbols: <code>&lt;%</code> <code>%&gt;</code> mean <code>{</code> <code>}</code>, <code>&lt;:</code> <code>:&gt;</code> mean <code>[</code> <code>]</code>, and <code>%:</code> means <code>#</code>. C++ also has the words <code>and</code>, <code>or</code>, <code>not</code>, <code>bitand</code>, <code>bitor</code>, <code>xor</code>, <code>compl</code>, <code>and_eq</code>, <code>or_eq</code>, <code>xor_eq</code> and <code>not_eq</code>. In C these words are macros from <code>&lt;iso646.h&gt;</code>.</p>
+      <p>Older three-character <em>trigraphs</em> such as <code>??=</code> were removed in C++17 and C23.</p>
+    </div>
+  </section>
+
+  <section id="munch">
+    <h2>Maximal munch: where does a token end?</h2>
+    <div class="theory"><p>The lexer reads from left to right and takes the <strong>longest</strong> sequence of characters that can form a token. It does not check whether a shorter choice would have made a correct program.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>You write</th><th>Tokens</th><th>Result</th></tr></thead>
+      <tbody>
+      <tr><td><code>a+++b</code></td><td><code>a</code> <code>++</code> <code>+</code> <code>b</code></td><td>valid: (a++) + b</td></tr>
+      <tr><td><code>a+++++b</code></td><td><code>a</code> <code>++</code> <code>++</code> <code>+</code> <code>b</code></td><td>error, although <code>a++ + ++b</code> would be valid</td></tr>
+      <tr><td><code>x--&gt;0</code></td><td><code>x</code> <code>--</code> <code>&gt;</code> <code>0</code></td><td>there is no “goes to” operator</td></tr>
+      <tr><td><code>y = x/*p;</code></td><td><code>y</code> <code>=</code> <code>x</code> then a comment</td><td>write <code>x / *p</code></td></tr>
+      <tr><td><code>a=-1</code></td><td><code>a</code> <code>=</code> <code>-</code> <code>1</code></td><td>assigns −1</td></tr>
+      <tr><td><code>0x1e+1</code></td><td>one preprocessing number</td><td>error: write <code>0x1e + 1</code></td></tr>
+      <tr><td><code>vector&lt;vector&lt;int&gt;&gt;</code></td><td>ends in <code>&gt;&gt;</code></td><td>C++11 and later split it into two <code>&gt;</code> here</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section id="diff">
+    <h2>C and C++ compared</h2>
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>Feature</th><th>C (C23)</th><th>C++ (C++20)</th></tr></thead>
+      <tbody>
+      <tr><td>Keywords</td><td>fewer</td><td>many more, such as <code>class</code>, <code>template</code>, <code>new</code></td></tr>
+      <tr><td>Extra punctuators</td><td><code>::</code> for attributes</td><td><code>::</code> <code>.*</code> <code>-&gt;*</code> <code>&lt;=&gt;</code></td></tr>
+      <tr><td>Word operators</td><td><code>and</code> is a macro</td><td><code>and</code> is built into the language</td></tr>
+      <tr><td>Type of <code>'a'</code></td><td><code>int</code></td><td><code>char</code></td></tr>
+      <tr><td>Raw string literals</td><td>no</td><td>yes</td></tr>
+      <tr><td>User-defined literals</td><td>no</td><td>yes</td></tr>
+      <tr><td><code>class</code> as a variable name</td><td>allowed</td><td>not allowed</td></tr>
+      <tr><td><code>restrict</code>, <code>_Generic</code></td><td>keywords</td><td>not keywords</td></tr>
+      <tr><td><code>//</code> comments</td><td>since C99</td><td>yes</td></tr>
+      </tbody></table></div>
+    <div class="theory"><p style="margin-top:8px">The same code can be valid C but not C++:</p></div>
+    <pre class="code">int class = 2;     <i>/* fine in C, error in C++: class is a keyword */</i>
+int new = class;   <i>/* fine in C, error in C++: new is a keyword   */</i></pre>
+  </section>
+
+  <section id="practice">
+    <h2>Practice: count the tokens</h2>
+    <div class="board" style="margin-top:18px">
+      <p class="q" id="qQ"></p>
+      <form class="row" id="qF"><input class="ans" id="qA" inputmode="numeric" aria-label="Number of tokens" placeholder="How many?" autocomplete="off"><button class="btn pri">Check</button><button class="btn" type="button" id="qNew">Next question</button><button class="btn" type="button" id="qShow">Show the tokens</button></form>
+      <p class="msg" id="qM" aria-live="polite"></p>
+      <div class="toks" id="qT"></div>
+      <p class="muted" style="font-size:14px" id="qS"></p>
+    </div>
+  </section>
+  </main>
+  <footer>Instructor: Dr. Shailesh Sivan</footer>
+</div>
+
+<script>
+/* ---------- lexer core ---------- */
+const words=s=>s.trim().split(/\s+/);
+const C_KW={
+ 'C89':words('auto break case char const continue default do double else enum extern float for goto if int long register return short signed sizeof static struct switch typedef union unsigned void volatile while'),
+ 'C99':words('inline restrict _Bool _Complex _Imaginary'),
+ 'C11':words('_Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local'),
+ 'C23':words('alignas alignof bool constexpr false nullptr static_assert thread_local true typeof typeof_unqual _BitInt _Decimal32 _Decimal64 _Decimal128')};
+const CPP_KW=words('alignas alignof and and_eq asm auto bitand bitor bool break case catch char char8_t char16_t char32_t class compl concept const consteval constexpr constinit const_cast continue co_await co_return co_yield decltype default delete do double dynamic_cast else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept not not_eq nullptr operator or or_eq private protected public register reinterpret_cast requires return short signed sizeof static static_assert static_cast struct switch template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while xor xor_eq');
+const KW={c:new Set(Object.values(C_KW).flat()),cpp:new Set(CPP_KW)};
+const ALT=new Set(words('and and_eq bitand bitor compl not not_eq or or_eq xor xor_eq'));
+const KIND={k:'Keyword',i:'Identifier',c:'Constant',s:'String literal',o:'Operator',p:'Punctuator',x:'Invalid'};
+const SEP=new Set(words('( ) [ ] { } ; , : ... # ## <: :> <% %> %: %:%:'));
+const C_PUN=words('%:%: ... <<= >>= -> ++ -- << >> <= >= == != && || *= /= %= += -= &= ^= |= ## :: <: :> <% %> %: [ ] ( ) { } . & * + - ~ ! / % < > ^ | ? : ; = , #');
+const PUN={c:C_PUN,cpp:['<=>','->*','.*',...C_PUN].sort((a,b)=>b.length-a.length)};
+const INT=/^(0[xX][\da-fA-F]('?[\da-fA-F])*|0[bB][01]('?[01])*|0('?[0-7])*|[1-9]('?\d)*)([uU](l|L|ll|LL)?|(l|L|ll|LL)[uU]?)?$/;
+const D="\\d('?\\d)*",H="[\\da-fA-F]('?[\\da-fA-F])*";
+const FLT=new RegExp(`^((((${D})?\\.${D}|${D}\\.)([eE][+-]?${D})?|${D}[eE][+-]?${D})|0[xX](${H}(\\.(${H})?)?|\\.${H})[pP][+-]?${D})[fFlL]?$`);
+
+/* returns [{t: text, k: kind, note}] */
+function lex(src,lang){
+  const out=[];let i=0,m;
+  const at=re=>{re.lastIndex=i;return re.exec(src)};
+  const add=(t,k,note)=>{out.push({t,k,note});i+=t.length};
+  while(i<src.length){
+    if(m=at(/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\//y)){i+=m[0].length;continue}
+    if(src.startsWith('/*',i)){add(src.slice(i),'x','comment never closed');continue}
+    /* a header name is a token only after #include */
+    const n=out.length;
+    if(n>1&&out[n-1].t==='include'&&out[n-2].t==='#'&&(m=at(/<[^>\n]*>|"[^"\n]*"/y))){add(m[0],'s','header name');continue}
+    if(lang==='cpp'&&(m=at(/(u8|[uUL])?R"([^ ()\\\n]{0,16})\([\s\S]*?\)\2"/y))){add(m[0],'s','raw');continue}
+    if(m=at(/(u8|[uUL])?"(\\.|[^"\\\n])*"/y)){add(m[0],'s');continue}
+    if(m=at(/(u8|[uUL])?'(\\.|[^'\\\n])+'/y)){add(m[0],'c','character');continue}
+    if(m=at(/(u8|[uUL])?["'][^\n]*/y)){add(m[0],'x','quote never closed');continue}
+    /* preprocessing number: deliberately greedy, then checked */
+    if(m=at(/\.?\d([eEpP][+-]|'\w|[\w.])*/y)){
+      const t=m[0];
+      if(INT.test(t))add(t,'c','integer');
+      else if(FLT.test(t))add(t,'c','floating');
+      else if(lang==='cpp'&&/^(\d+(\.\d*)?|\.\d+)(_\w+|h|min|s|ms|us|ns|i)$/.test(t))add(t,'c','user-defined');
+      else add(t,'x','bad number');
+      continue}
+    if(m=at(/[\p{L}_$][\p{L}\p{N}\p{M}_$]*/uy)){
+      const w=m[0];
+      if(lang==='cpp'&&ALT.has(w))add(w,'o','word');
+      else add(w,KW[lang].has(w)?'k':'i');
+      continue}
+    /* C++11: in <::T the first < stands alone */
+    const p=lang==='cpp'&&src.startsWith('<::',i)&&!/[:>]/.test(src[i+3]||'')?'<':PUN[lang].find(x=>src.startsWith(x,i));
+    if(p){add(p,SEP.has(p)?'p':'o');continue}
+    add(String.fromCodePoint(src.codePointAt(i)),'x','not a token');
+  }
+  return out;
+}
+/* returns [ok, message] */
+function checkId(s,lang){
+  const L=lang==='c'?'C':'C++';
+  if(!s)return [false,'Type a name.'];
+  if(/^\p{N}/u.test(s))return [false,'Not valid: a name cannot start with a digit.'];
+  const bad=s.match(/[^\p{L}\p{N}\p{M}_]/u);
+  if(bad)return [false,bad[0]===' '?'Not valid: a name cannot contain a space.':`Not valid: “${bad[0]}” is not allowed in a standard name.`];
+  if(KW[lang].has(s)||lang==='cpp'&&ALT.has(s))return [false,`Not valid: ${s} is a ${L} keyword.`];
+  if(/^_[A-Z_]/.test(s)||lang==='cpp'&&s.includes('__'))return [true,'The compiler may accept it, but it is reserved. Do not use it in your own code.'];
+  if(s[0]==='_')return [true,'Valid, but reserved at file scope. Better to avoid a leading underscore.'];
+  return [true,`Valid identifier in ${L}.`];
+}
+/*END-CORE*/
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chips=ts=>ts.map(t=>`<span class="tok t-${t.k}"><b>${esc(t.t)}</b><small>${KIND[t.k]}${t.note?' · '+t.note:''}</small></span>`).join('');
+const press=(sel,key,val)=>$$(sel+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===val));
+let lang='c';
+
+$('#first').innerHTML=chips(lex('int total = price * 5;','c'));
+
+/* ---------- tokenizer ---------- */
+const EX=[
+ ['Hello',`#include <stdio.h>\n\nint main(void) {\n    printf("Hello\\n");  // greet\n    return 0;\n}`],
+ ['Maximal munch','c = a+++b;\nwhile (x-->0) ;'],
+ ['Constants',`long n = 0x1AuL;\ndouble d = 6.02e23;\nchar ch = '\\n';`],
+ ['C vs C++','bool ok = x and y;\nint class = a <=> b;\nstd::cout << R"(a\\b)";'],
+ ['Errors','int 2x = 09;\nchar *s = "open;\n@']];
+$('#ex').innerHTML=EX.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('');
+$('#legend').innerHTML=Object.entries(KIND).map(([k,n])=>`<span class="t-${k}">${n}</span>`).join('');
+function run(){
+  const ts=lex($('#src').value,lang),n={};ts.forEach(t=>n[t.k]=(n[t.k]||0)+1);
+  press('#lang','l',lang);
+  $('#count').textContent=ts.length?`${ts.length} token${ts.length>1?'s':''}: `+Object.keys(KIND).filter(k=>n[k]).map(k=>`${n[k]} ${KIND[k].toLowerCase()}`).join(', '):'No tokens.';
+  $('#out').innerHTML=chips(ts);
+}
+$('#src').value=EX[0][1];
+$('#src').oninput=run;
+$('#ex').onclick=e=>{const b=e.target.closest('button');if(b){$('#src').value=EX[b.dataset.i][1];run()}};
+
+/* ---------- keywords ---------- */
+{
+  let set='c';
+  const TABS={c:'All of C',cpp:'All of C++',both:'In both',cOnly:'Only C',cppOnly:'Only C++'};
+  const C=[...KW.c],P=[...KW.cpp];
+  const LIST={c:C,cpp:P,both:C.filter(w=>KW.cpp.has(w)),cOnly:C.filter(w=>!KW.cpp.has(w)),cppOnly:P.filter(w=>!KW.c.has(w))};
+  $('#kwTab').innerHTML=Object.entries(TABS).map(([k,n])=>`<button data-s="${k}">${n} (${LIST[k].length})</button>`).join('');
+  const code=ws=>ws.map(w=>`<code>${w}</code>`).join('');
+  const draw=()=>{
+    press('#kwTab','s',set);
+    const q=$('#kwQ').value.trim(),hit=LIST[set].filter(w=>w.includes(q));
+    if(set==='c')$('#kwList').innerHTML=Object.entries(C_KW).map(([v,ws])=>{const h=ws.filter(w=>w.includes(q));return h.length?`<div style="width:100%"><p class="cap">${v==='C89'?'C89, the original set':'Added in '+v}</p><div class="kws">${code(h)}</div></div>`:''}).join('');
+    else $('#kwList').innerHTML=code([...hit].sort());
+    $('#kwMsg').textContent=!hit.length?`No keyword in this list contains “${q}”.`
+      :set==='c'?'C23 adds bool, alignas, alignof, static_assert and thread_local as nicer spellings of the C99 and C11 underscore forms. The old ones still work.'
+      :`${hit.length} shown.`;
+  };
+  $('#kwTab').onclick=e=>{const b=e.target.closest('button');if(b){set=b.dataset.s;draw()}};
+  $('#kwQ').oninput=draw;
+  draw();
+}
+
+/* ---------- identifiers ---------- */
+function id(){
+  const [ok,msg]=checkId($('#idIn').value,lang);
+  $('#idOut').className='msg '+(ok?'good':'bad');
+  $('#idOut').textContent=msg;
+}
+$('#idEx').innerHTML=words('2nd _count __init class restrict my-var printf').map(w=>`<button>${w}</button>`).join('');
+$('#idEx').onclick=e=>{const b=e.target.closest('button');if(b){$('#idIn').value=b.textContent;id()}};
+$('#idIn').oninput=id;
+$('#lang').onclick=e=>{const b=e.target.closest('button');if(b){lang=b.dataset.l;run();id()}};
+run();id();
+
+/* ---------- practice ---------- */
+{
+  const QS=['int a = 10;','x += y * 2;','printf("Sum = %d\\n", a + b);','if (n >= 0 && n != 10) count++;','float pi = 3.14f; // approx','for (i = 0; i < n; i++) s += a[i];','z = a+++b;','p->next = NULL;','int/* gap */x=-5;','char c = x > 0 ? \'y\' : \'n\';','#define SQ(a) ((a)*(a))','y = sizeof(int) << 2;'];
+  let i=0,right=0,tried=0,first=true;
+  const score=()=>$('#qS').textContent=tried?`${right} correct on the first try out of ${tried}`:'';
+  const show=()=>$('#qT').innerHTML=chips(lex(QS[i],'c'));
+  const load=()=>{first=true;$('#qQ').textContent=QS[i];$('#qA').value='';$('#qM').textContent='';$('#qT').innerHTML=''};
+  $('#qF').onsubmit=e=>{
+    e.preventDefault();
+    const s=$('#qA').value.trim(),m=$('#qM'),n=lex(QS[i],'c').length;
+    if(!/^\d+$/.test(s)){m.className='msg bad';m.textContent='Type a whole number.';return}
+    const ok=+s===n;
+    if(first){tried++;if(ok)right++;first=false;score()}
+    m.className='msg '+(ok?'good':'bad');
+    m.textContent=ok?`Correct: ${n} tokens.`:`Not ${+s}. ${+s<n?'Look for more: each bracket and semicolon counts.':'Too many: comments and spaces do not count, and operators such as ++ or >= are one token.'}`;
+    if(ok)show();
+  };
+  $('#qNew').onclick=()=>{i=(i+1)%QS.length;load();$('#qA').focus()};
+  $('#qShow').onclick=()=>{if(first){tried++;first=false;score()}show()};
+  load();
+}
+</script>
+</body>
+</html>
