@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions in C and C++</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--surface:#fff;--ink:#1f2a44;--muted:#5d6985;--line:#dce1ee;--accent:#4a6fd6;--accent-ink:#fff;--hot:#a85a12;--ok:#1f774f;--shadow:0 1px 2px rgba(31,42,68,.06),0 14px 34px -14px rgba(31,42,68,.22);
+--code-bg:#222a45;--code-ink:#e3e9f7;--code-dim:#8b97b8;
+--k:hsl(215 85% 92%);--i:hsl(140 50% 88%);--c:hsl(45 90% 85%);--s:hsl(25 90% 89%);--o:hsl(350 85% 92%);--p:hsl(260 55% 92%);--x:#fff;
+--disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.55 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 64px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.01em;margin-top:26px}
+h2{font-size:clamp(23px,3vw,30px)}
+h3{font-size:18px;margin-top:14px}
+p{margin:0}
+.home{font-weight:600;font-size:14px;text-decoration:none}
+.intro{margin-top:10px;color:var(--muted);max-width:66ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.toc a:hover{border-color:var(--accent)}
+section{margin-top:56px;scroll-margin-top:20px}
+.theory{max-width:70ch;display:flex;flex-direction:column;gap:12px;margin:12px 0 22px}
+.theory ol,.theory ul{margin:0;padding-left:22px}
+code{font:500 .88em var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:pre-wrap}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(16px,2.6vw,28px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.row.sp{justify-content:space-between}
+.btn{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:7px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-weight:500;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg{font-size:15px;min-height:1.6em}
+.muted{color:var(--muted)}
+.bad{color:var(--hot);font-weight:500}
+.good{color:var(--ok);font-weight:600}
+.scroll{overflow-x:auto;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font:600 13px var(--sans);color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+.t-k{background:var(--k)}.t-i{background:var(--i)}.t-c{background:var(--c)}.t-s{background:var(--s)}.t-o{background:var(--o)}.t-p{background:var(--p)}.t-x{background:var(--x);color:var(--hot)}
+.toks{display:flex;flex-wrap:wrap;gap:8px}
+.tok{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 11px;border:1px solid rgba(31,42,68,.15);border-radius:10px;max-width:100%}
+.tok.t-x{border-color:var(--hot)}
+.tok b{font:500 16px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tok small{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{padding:4px 12px;border-radius:999px;border:1px solid rgba(31,42,68,.15);font-size:13.5px}
+textarea{width:100%;min-height:140px;resize:vertical;font:400 14.5px/1.6 var(--mono);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);tab-size:4}
+.kws{display:flex;flex-wrap:wrap;gap:6px}
+.kws code{padding:3px 9px}
+.cap{font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=search]{font:400 15px var(--mono);padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);min-width:0}
+.ans{font:500 18px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;max-width:240px;min-width:0}
+.q{font:500 clamp(18px,2.8vw,23px)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;font:400 13.5px/1.7 var(--mono);padding:14px 16px;overflow-x:auto;margin:0;white-space:pre}
+.code i{font-style:normal;color:var(--code-dim)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>*{min-width:0}
+.cols h3{margin:0 0 6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font:600 12px var(--sans);background:var(--p);margin-right:6px}
+.pill.c{background:var(--k)}.pill.p{background:var(--s)}
+.vars{display:flex;gap:12px;flex-wrap:wrap}
+.var{border:1.5px solid var(--ink);border-radius:12px;padding:8px 16px;min-width:110px;text-align:center;background:var(--bg)}
+.var small{display:block;color:var(--muted);font-size:12px}
+.var b{font:500 22px var(--mono)}
+.var.chg{background:var(--c)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:500 15px var(--mono)}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:hsl(140 50% 88%);border-color:var(--ok)}
+.opt.wrong{background:hsl(350 85% 92%);border-color:var(--hot)}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Course"><a class="home" href="index.html">← Fundamentals of Programming</a></nav>
+  <header>
+    <h1>Functions in C and C++</h1>
+    <p class="intro">A function is a named block of code that you can run whenever you need it. The ideas are the same in both languages: declare it, define it, call it, pass values in and get a value back. This lesson covers those shared ideas first, then the places where C++ does things differently.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#why">Why functions</a><a href="#anatomy">Anatomy</a><a href="#proto">Declaration and definition</a><a href="#params">Parameters and arguments</a><a href="#builtin">Built-in functions</a><a href="#ret">Return</a><a href="#scope">Scope and lifetime</a><a href="#diff">C and C++ differences</a><a href="#practice">Practice</a>
+    </nav>
+  </header>
+
+  <main>
+  <section id="why">
+    <h2>Why use functions?</h2>
+    <div class="theory">
+      <ul>
+        <li><strong>Reuse:</strong> write the code once and call it from many places.</li>
+        <li><strong>Break a big problem into small ones:</strong> each function does one job and can be tested alone.</li>
+        <li><strong>Readability:</strong> <code>area = circleArea(r);</code> says more than five lines of arithmetic.</li>
+      </ul>
+      <p>You have already used functions: <code>main</code> is one, and <code>printf</code> (C) and <code>sqrt</code> are library functions. Here you write your own.</p>
+    </div>
+  </section>
+
+  <section id="anatomy">
+    <h2>Anatomy of a function</h2>
+    <div class="theory">
+      <p>This program works unchanged in C and C++. It has a definition and a call:</p>
+    </div>
+    <pre class="code"><i>// return type  name   parameter list</i>
+int add(int a, int b)
+{
+    int sum = a + b;     <i>// body</i>
+    return sum;          <i>// send a value back</i>
+}
+
+int main(void)
+{
+    int r = add(3, 4);   <i>// call: 3 and 4 are the arguments</i>
+    return 0;
+}</pre>
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+      <tbody>
+      <tr><td>Return type</td><td>The type of value the function gives back. <code>void</code> means it gives back nothing.</td></tr>
+      <tr><td>Name</td><td>An identifier. It is how you call the function.</td></tr>
+      <tr><td>Parameter list</td><td>The inputs, each with a type and a name, separated by commas.</td></tr>
+      <tr><td>Body</td><td>The statements inside <code>{ }</code>.</td></tr>
+      <tr><td><code>return</code></td><td>Ends the function at once and hands a value to the caller.</td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px">
+      <p>When <code>add(3, 4)</code> is called, the program jumps into the function, runs the body, then comes back to the point of the call with the returned value. Each call gets its own stack frame holding its parameters and local variables. See <a href="flow.html">How a C program runs</a> for the stack.</p>
+    </div>
+  </section>
+
+  <section id="proto">
+    <h2>Declaration and definition</h2>
+    <div class="theory">
+      <p>A <strong>definition</strong> gives the body. A <strong>declaration</strong> (also called a <em>prototype</em>) only tells the compiler the name, return type and parameter types, and ends with a semicolon. The compiler must see one before a call so it can check the arguments.</p>
+    </div>
+    <pre class="code"><i>// prototype: parameter names are optional</i>
+int add(int, int);
+
+int main(void)
+{
+    return add(3, 4);    <i>// fine: compiler already knows add</i>
+}
+
+int add(int a, int b)    <i>// definition can come later</i>
+{
+    return a + b;
+}</pre>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li>A function may be <em>declared</em> many times but <em>defined</em> only once.</li>
+        <li>Prototypes usually go in a header file (<code>.h</code>) so that many source files can share them.</li>
+        <li>Without a prototype, defining the function above <code>main</code> also works, because a definition is a declaration too.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="params">
+    <h2>Parameters and arguments</h2>
+    <div class="theory">
+      <p><strong>Parameters</strong> are the names in the function definition. <strong>Arguments</strong> are the values you supply in the call. They are matched by position, and the count must match.</p>
+      <ul>
+        <li>Each argument is converted to the parameter's type. Passing <code>3.9</code> to an <code>int</code> parameter gives <code>3</code>.</li>
+        <li>The order in which arguments are evaluated is <strong>not specified</strong>, so avoid <code>f(i, i++)</code>.</li>
+        <li>An array argument is passed as a pointer to its first element. The function does not receive a copy, and it cannot know the length, so pass the size separately: <code>void show(int a[], int n)</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="builtin">
+    <h2>Built-in (library) functions</h2>
+    <div class="theory">
+      <p>You do not have to write everything. Both languages ship with a <strong>standard library</strong> of ready-made functions. You include the header that declares them, then call them like your own. Their prototypes are in the header, and their code is linked in from the library.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Header (C / C++)</th><th>Purpose</th><th>Examples</th></tr></thead>
+      <tbody>
+      <tr><td><code>&lt;math.h&gt;</code> / <code>&lt;cmath&gt;</code></td><td>maths</td><td><code>sqrt(x)</code> <code>pow(x, y)</code> <code>fabs(x)</code> <code>ceil(x)</code> <code>floor(x)</code> <code>sin(x)</code> <code>log(x)</code></td></tr>
+      <tr><td><code>&lt;string.h&gt;</code> / <code>&lt;cstring&gt;</code></td><td>C strings (<code>char</code> arrays)</td><td><code>strlen(s)</code> <code>strcpy(d, s)</code> <code>strcat(d, s)</code> <code>strcmp(a, b)</code></td></tr>
+      <tr><td><code>&lt;ctype.h&gt;</code> / <code>&lt;cctype&gt;</code></td><td>testing and changing characters</td><td><code>isdigit(c)</code> <code>isalpha(c)</code> <code>isspace(c)</code> <code>toupper(c)</code> <code>tolower(c)</code></td></tr>
+      <tr><td><code>&lt;stdlib.h&gt;</code> / <code>&lt;cstdlib&gt;</code></td><td>conversion, random numbers, memory, exit</td><td><code>abs(n)</code> <code>atoi(s)</code> <code>rand()</code> <code>srand(seed)</code> <code>malloc(n)</code> <code>free(p)</code> <code>exit(code)</code></td></tr>
+      <tr><td><code>&lt;stdio.h&gt;</code> / <code>&lt;cstdio&gt;</code></td><td>input and output</td><td><code>printf</code> <code>scanf</code> <code>fopen</code> <code>fgets</code> (see <a href="io.html">Console input and output</a>)</td></tr>
+      <tr><td><code>&lt;time.h&gt;</code> / <code>&lt;ctime&gt;</code></td><td>date and time</td><td><code>time(NULL)</code> <code>clock()</code></td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li>The C++ names for the C headers drop the <code>.h</code> and add a <code>c</code> in front. They are used with <code>std::</code> or <code>using namespace std;</code>.</li>
+        <li><code>pow</code>, <code>sqrt</code> and the other maths functions work with <code>double</code> values. The result of <code>pow(2, 3)</code> is <code>8.0</code>, so print it with <code>%f</code> or <code>cout</code>. Older linkers on Linux need <code>-lm</code>.</li>
+        <li><code>strcmp(a, b)</code> returns <code>0</code> when the strings are equal, a negative number if <code>a</code> comes first and a positive number otherwise. Do not compare C strings with <code>==</code>.</li>
+        <li>Functions that read or write a C string, such as <code>strcpy</code> and <code>strcat</code>, do not check the size of the destination array.</li>
+        <li><code>rand()</code> gives the same sequence each run unless you call <code>srand(time(NULL))</code> once first.</li>
+      </ul>
+      <h3>Extra built-ins in C++</h3>
+      <ul>
+        <li><strong>Member functions of <code>string</code>:</strong> <code>s.length()</code>, <code>s.substr(1, 3)</code>, <code>s.find("ab")</code>, <code>s.append("x")</code>, <code>s.empty()</code>. These are called with a dot on an object.</li>
+        <li><strong><code>&lt;algorithm&gt;</code>:</strong> <code>sort(v.begin(), v.end())</code>, <code>min(a, b)</code>, <code>max(a, b)</code>, <code>swap(a, b)</code>, <code>reverse(...)</code>, <code>find(...)</code>. In C you write <code>qsort</code> with a comparison function, or your own code.</li>
+      </ul>
+    </div>
+    <pre class="code">#include &lt;stdio.h&gt;
+#include &lt;math.h&gt;
+#include &lt;ctype.h&gt;
+#include &lt;string.h&gt;
+
+int main(void)
+{
+    printf("%.1f\n", sqrt(16.0));        <i>// 4.0</i>
+    printf("%.0f\n", pow(2, 10));        <i>// 1024</i>
+    printf("%c\n", toupper('q'));        <i>// Q</i>
+    printf("%zu\n", strlen("hello"));    <i>// 5</i>
+    return 0;
+}</pre>
+  </section>
+
+  <section id="ret">
+    <h2>Return values</h2>
+    <div class="theory">
+      <ul>
+        <li>A function returns <strong>one</strong> value. To send back more, use a <code>struct</code> or an array.</li>
+        <li>A <code>void</code> function has no value: use <code>return;</code> or just reach the closing brace.</li>
+        <li>Reaching the end of a non-<code>void</code> function without returning is a bug. The caller gets garbage. Only <code>main</code> is allowed to do this: it then returns <code>0</code>.</li>
+        <li>Never return a pointer to a local variable. The local dies when the function ends, so the pointer dangles.</li>
+      </ul>
+    </div>
+    <div class="cols">
+      <pre class="code">int *bad(void)
+{
+    int x = 10;
+    return &amp;x;   <i>// x is gone after return</i>
+}</pre>
+      <pre class="code">int *good(void)
+{
+    static int x = 10;
+    return &amp;x;   <i>// static lives for the whole run</i>
+}</pre>
+    </div>
+  </section>
+
+  <section id="scope">
+    <h2>Scope and lifetime</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Kind</th><th>Declared</th><th>Visible</th><th>Lives</th></tr></thead>
+      <tbody>
+      <tr><td>Local (automatic)</td><td>inside a function or block</td><td>from its declaration to the end of the block</td><td>each call; not initialised unless you do it</td></tr>
+      <tr><td>Parameter</td><td>in the parameter list</td><td>the whole function body</td><td>each call</td></tr>
+      <tr><td>Global</td><td>outside all functions</td><td>from its declaration to the end of the file</td><td>whole program; starts at 0</td></tr>
+      <tr><td><code>static</code> local</td><td>inside a function</td><td>that function only</td><td>whole program; keeps its value between calls</td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px">
+      <p>A local name hides a global of the same name. Prefer parameters and return values to globals: functions that share hidden state are hard to test and to understand.</p>
+    </div>
+  </section>
+
+  <section id="diff">
+    <h2>C and C++ differences</h2>
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>Feature</th><th>C</th><th>C++</th></tr></thead>
+      <tbody>
+      <tr><td><code>f()</code> in a declaration</td><td>Before C23: unspecified parameters. Write <code>f(void)</code> for none. In C23 it means none.</td><td>Always means no parameters. <code>f(void)</code> is allowed but unnecessary.</td></tr>
+      <tr><td>Calling an undeclared function</td><td>Allowed in old C (implicit <code>int</code>); an error since C99 in strict compilers.</td><td>Always an error. A prototype is required.</td></tr>
+      <tr><td>Overloading (same name, different parameters)</td><td>Not allowed. Names must be unique.</td><td>Allowed: <code>area(int)</code> and <code>area(double)</code> coexist.</td></tr>
+      <tr><td>Default arguments</td><td>No</td><td>Yes: <code>void f(int a, int b = 10);</code></td></tr>
+      <tr><td>Reaching the end of <code>main</code></td><td>Returns 0 since C99.</td><td>Returns 0 always.</td></tr>
+      <tr><td>Calling <code>main</code></td><td>Allowed</td><td>Not allowed</td></tr>
+      <tr><td><code>inline</code></td><td>A hint; rules about where the definition lives are stricter</td><td>A hint; also lets the same definition appear in several files</td></tr>
+      <tr><td>Templates</td><td>No. Use macros or <code>void *</code>.</td><td>Yes: <code>template&lt;class T&gt; T max(T a, T b)</code></td></tr>
+      <tr><td>Lambdas</td><td>No</td><td>Yes (C++11): <code>[](int a){ return a * 2; }</code></td></tr>
+      <tr><td>Linking (name in object file)</td><td>Plain name: <code>add</code></td><td>Name is <em>mangled</em> with parameter types, which makes overloading possible. Use <code>extern "C"</code> to call C code.</td></tr>
+      <tr><td>Printing</td><td><code>printf("%d", r);</code></td><td><code>std::cout &lt;&lt; r;</code></td></tr>
+      </tbody></table></div>
+    <div class="cols" style="margin-top:18px">
+      <div><h3><span class="pill c">C</span>One name per function</h3>
+<pre class="code">double area_circle(double r);
+double area_rect(double l, double w);</pre></div>
+      <div><h3><span class="pill p">C++</span>Overload and default</h3>
+<pre class="code">double area(double r);
+double area(double l, double w = 1);</pre></div>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>Practice: what does it print?</h2>
+    <div class="board" style="margin-top:18px">
+      <pre class="code" id="qQ"></pre>
+      <div id="qO"></div>
+      <p class="msg" id="qM" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="qNew">Next question</button><span class="muted" id="qS" style="font-size:14px"></span></div>
+    </div>
+  </section>
+  </main>
+  <footer>Instructor: Dr. Shailesh Sivan</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- practice ---------- */
+{
+  const QS=[
+   {c:'int f(int a, int b) { return a - b; }\nint main(void) {\n    printf("%d", f(2, 7));\n}',o:['5','-5','Compile error'],a:1,w:'Arguments match by position: a is 2 and b is 7, so 2 - 7 = -5.'},
+   {c:'int f(void) {\n    static int c = 0;\n    c++;\n    return c;\n}\nint main(void) {\n    f(); f();\n    printf("%d", f());\n}',o:['1','3','0'],a:1,w:'The static c keeps its value between calls: 1, 2, then 3.'},
+   {c:'void g(int a)    { std::cout << "int"; }\nvoid g(double a) { std::cout << "double"; }\nint main() {\n    g(2.5);\n}',o:['int','double','Compile error in C++'],a:1,w:'C++ picks the overload that matches the argument type. C would not allow two functions named g.'},
+   {c:'printf("%.0f", pow(2, 3));',o:['6','8','9'],a:1,w:'pow(2, 3) is 2 cubed, 8.0, printed with no decimals.'},
+   {c:'printf("%zu", strlen("code"));',o:['3','4','5'],a:1,w:'strlen counts the characters before the terminating null, so 4.'},
+   {c:'printf("%d", strcmp("abc", "abc"));',o:['0','1','-1'],a:0,w:'strcmp returns 0 for equal strings.'},
+   {c:'printf("%c", toupper(\'m\'));',o:['m','M','77'],a:1,w:'toupper returns the upper-case letter, and %c prints it as a character.'}
+  ];
+  let i=0,right=0,tried=0,first=true;
+  const load=()=>{
+    first=true;const q=QS[i];
+    $('#qQ').textContent=q.c;$('#qM').textContent='';
+    $('#qO').innerHTML=q.o.map((t,k)=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('');
+  };
+  $('#qO').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    const q=QS[i],ok=+b.dataset.k===q.a;
+    if(first){tried++;if(ok)right++;first=false;$('#qS').textContent=`${right} correct on the first try out of ${tried}`}
+    b.classList.add(ok?'right':'wrong');
+    $('#qM').className='msg '+(ok?'good':'bad');
+    $('#qM').textContent=(ok?'Correct. ':'Not that one. ')+(ok?q.w:'Think about what each call receives.');
+    if(ok)document.querySelectorAll('#qO .opt').forEach(x=>x.disabled=true);
+  };
+  $('#qNew').onclick=()=>{i=(i+1)%QS.length;load()};
+  load();
+}
+</script>
+</body>
+</html>

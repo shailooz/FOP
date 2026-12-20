@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console input and output in C and C++</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--surface:#fff;--ink:#1f2a44;--muted:#5d6985;--line:#dce1ee;--accent:#4a6fd6;--accent-ink:#fff;--hot:#a85a12;--ok:#1f774f;--shadow:0 1px 2px rgba(31,42,68,.06),0 14px 34px -14px rgba(31,42,68,.22);
+--code-bg:#222a45;--code-ink:#e3e9f7;--code-dim:#8b97b8;
+--k:hsl(215 85% 92%);--i:hsl(140 50% 88%);--c:hsl(45 90% 85%);--s:hsl(25 90% 89%);--o:hsl(350 85% 92%);--p:hsl(260 55% 92%);--x:#fff;
+--disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.55 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 64px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.01em;margin-top:26px}
+h2{font-size:clamp(23px,3vw,30px)}
+h3{font-size:18px;margin-top:14px}
+p{margin:0}
+.home{font-weight:600;font-size:14px;text-decoration:none}
+.intro{margin-top:10px;color:var(--muted);max-width:66ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.toc a:hover{border-color:var(--accent)}
+section{margin-top:56px;scroll-margin-top:20px}
+.theory{max-width:70ch;display:flex;flex-direction:column;gap:12px;margin:12px 0 22px}
+.theory ol,.theory ul{margin:0;padding-left:22px}
+code{font:500 .88em var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:pre-wrap}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(16px,2.6vw,28px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.row.sp{justify-content:space-between}
+.btn{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:7px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-weight:500;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg{font-size:15px;min-height:1.6em}
+.muted{color:var(--muted)}
+.bad{color:var(--hot);font-weight:500}
+.good{color:var(--ok);font-weight:600}
+.scroll{overflow-x:auto;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font:600 13px var(--sans);color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+.t-k{background:var(--k)}.t-i{background:var(--i)}.t-c{background:var(--c)}.t-s{background:var(--s)}.t-o{background:var(--o)}.t-p{background:var(--p)}.t-x{background:var(--x);color:var(--hot)}
+.toks{display:flex;flex-wrap:wrap;gap:8px}
+.tok{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 11px;border:1px solid rgba(31,42,68,.15);border-radius:10px;max-width:100%}
+.tok.t-x{border-color:var(--hot)}
+.tok b{font:500 16px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tok small{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{padding:4px 12px;border-radius:999px;border:1px solid rgba(31,42,68,.15);font-size:13.5px}
+textarea{width:100%;min-height:140px;resize:vertical;font:400 14.5px/1.6 var(--mono);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);tab-size:4}
+.kws{display:flex;flex-wrap:wrap;gap:6px}
+.kws code{padding:3px 9px}
+.cap{font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=search]{font:400 15px var(--mono);padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);min-width:0}
+.ans{font:500 18px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;max-width:240px;min-width:0}
+.q{font:500 clamp(18px,2.8vw,23px)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;font:400 13.5px/1.7 var(--mono);padding:14px 16px;overflow-x:auto;margin:0;white-space:pre}
+.code i{font-style:normal;color:var(--code-dim)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>*{min-width:0}
+.cols h3{margin:0 0 6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font:600 12px var(--sans);background:var(--p);margin-right:6px}
+.pill.c{background:var(--k)}.pill.p{background:var(--s)}
+.vars{display:flex;gap:12px;flex-wrap:wrap}
+.var{border:1.5px solid var(--ink);border-radius:12px;padding:8px 16px;min-width:110px;text-align:center;background:var(--bg)}
+.var small{display:block;color:var(--muted);font-size:12px}
+.var b{font:500 22px var(--mono)}
+.var.chg{background:var(--c)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:500 15px var(--mono)}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:hsl(140 50% 88%);border-color:var(--ok)}
+.opt.wrong{background:hsl(350 85% 92%);border-color:var(--hot)}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+.opt{white-space:pre}
+.fo{font:500 18px var(--mono);white-space:pre;overflow-x:auto;padding:12px 14px;border:1px dashed var(--accent);border-radius:12px;background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Course"><a class="home" href="index.html">← Fundamentals of Programming</a></nav>
+  <header>
+    <h1>Console input and output in C and C++</h1>
+    <p class="intro">Console input and output is how a program talks to the person at the keyboard. C does it with functions such as <code>printf</code> and <code>scanf</code>. C++ does it with the stream objects <code>cout</code> and <code>cin</code>. Both are covered here, including what these calls return and the many ways to format what you print.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#streams">Streams</a><a href="#out">Output</a><a href="#in">Input</a><a href="#ret">Return values</a><a href="#spec">Format specifiers</a><a href="#try">Format lab</a><a href="#cppfmt">C++ formatting</a><a href="#pit">Common traps</a><a href="#diff">C and C++ compared</a><a href="#practice">Practice</a>
+    </nav>
+  </header>
+
+  <main>
+  <section id="streams">
+    <h2>Streams: the idea behind both</h2>
+    <div class="theory">
+      <p>A program does not touch the keyboard or screen directly. It reads from and writes to <strong>streams</strong>, which are sequences of characters. Three are open when the program starts:</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Stream</th><th>Purpose</th><th>C</th><th>C++</th></tr></thead>
+      <tbody>
+      <tr><td>Standard input</td><td>keyboard, or a redirected file</td><td><code>stdin</code></td><td><code>std::cin</code></td></tr>
+      <tr><td>Standard output</td><td>screen, buffered</td><td><code>stdout</code></td><td><code>std::cout</code></td></tr>
+      <tr><td>Standard error</td><td>error messages, shown at once</td><td><code>stderr</code></td><td><code>std::cerr</code></td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px">
+      <p>C needs <code>#include &lt;stdio.h&gt;</code>. C++ needs <code>#include &lt;iostream&gt;</code> and, for the short names, <code>using namespace std;</code> or the prefix <code>std::</code>. Output is usually <em>buffered</em>: text is held until a newline or until the buffer is flushed, which is why a missing <code>\n</code> can make a prompt appear late.</p>
+    </div>
+  </section>
+
+  <section id="out">
+    <h2>Output</h2>
+    <div class="cols">
+      <div><h3><span class="pill c">C</span>stdio.h</h3>
+<pre class="code">printf("Sum = %d\n", a + b);
+puts("Hello");      <i>// adds \n</i>
+putchar('A');</pre></div>
+      <div><h3><span class="pill p">C++</span>iostream</h3>
+<pre class="code">cout &lt;&lt; "Sum = " &lt;&lt; a + b &lt;&lt; "\n";
+cout &lt;&lt; "Hello" &lt;&lt; endl;
+cout.put('A');</pre></div>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li><code>printf</code> takes a <strong>format string</strong> with placeholders, then one argument per placeholder, in order.</li>
+        <li><code>cout</code> takes values joined by <code>&lt;&lt;</code>. It works out each type itself, so no placeholders are needed.</li>
+        <li><code>endl</code> writes a newline <em>and flushes</em> the buffer. <code>"\n"</code> only writes the newline, which is faster.</li>
+        <li>To write to the error stream: <code>fprintf(stderr, ...)</code> in C, <code>cerr &lt;&lt; ...</code> in C++.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="in">
+    <h2>Input</h2>
+    <div class="cols">
+      <div><h3><span class="pill c">C</span>stdio.h</h3>
+<pre class="code">int a; double d; char name[20];
+scanf("%d", &amp;a);
+scanf("%lf", &amp;d);
+scanf("%19s", name);   <i>// no &amp; for arrays</i>
+int ch = getchar();
+fgets(line, sizeof line, stdin);</pre></div>
+      <div><h3><span class="pill p">C++</span>iostream</h3>
+<pre class="code">int a; double d; string name;
+cin &gt;&gt; a;
+cin &gt;&gt; d &gt;&gt; name;
+char ch;
+cin.get(ch);
+getline(cin, line);</pre></div>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li><code>scanf</code> needs the <strong>address</strong> of each variable, so use <code>&amp;a</code>. <code>cin &gt;&gt;</code> does not.</li>
+        <li>Both skip leading white space (spaces, tabs, newlines) before a number or word, and both stop reading a word at the next white space.</li>
+        <li>To read a whole line including spaces use <code>fgets</code> (C) or <code>getline</code> (C++). Never use <code>gets</code>: it cannot be made safe and was removed in C11.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="ret">
+    <h2>Return values of printf and scanf</h2>
+    <div class="theory">
+      <p>These calls return a value, and most beginner programs ignore it. It is the way to find out whether the call worked.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+      <tbody>
+      <tr><td><code>printf</code></td><td>The <strong>number of characters written</strong>, not counting any terminating null. A negative value if an output error occurred.</td></tr>
+      <tr><td><code>scanf</code></td><td>The <strong>number of items successfully read and stored</strong>. This can be fewer than you asked for, or <code>0</code> if the input did not match. It is <code>EOF</code> (a negative number, usually <code>-1</code>) if input ended or failed before the first item was read.</td></tr>
+      <tr><td><code>puts</code>, <code>putchar</code></td><td>A non-negative value on success, <code>EOF</code> on error. <code>putchar</code> returns the character written.</td></tr>
+      <tr><td><code>getchar</code></td><td>The character read, as an <code>int</code>, or <code>EOF</code>. Store it in an <code>int</code>, not a <code>char</code>, or you cannot tell <code>EOF</code> from a real character.</td></tr>
+      <tr><td><code>fgets</code></td><td>The buffer pointer, or <code>NULL</code> on end of input or error.</td></tr>
+      </tbody></table></div>
+    <div class="cols" style="margin-top:18px">
+      <pre class="code">int n = printf("Hi\n");
+printf("%d", n);       <i>// 3: H, i, \n</i>
+
+printf("%d", printf("abc"));
+<i>// inner call runs first: abc3</i></pre>
+      <pre class="code">int a, b;
+int r = scanf("%d %d", &amp;a, &amp;b);
+<i>// input "7 9"  -> r = 2</i>
+<i>// input "7 x"  -> r = 1, b unchanged</i>
+<i>// input "x"    -> r = 0</i>
+<i>// Ctrl+D / end -> r = EOF</i></pre>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <p><strong>Always check <code>scanf</code>.</strong> If it returns less than you expected, the variables hold old or garbage values:</p>
+    </div>
+    <pre class="code">if (scanf("%d", &amp;age) != 1) {
+    printf("Please type a number.\n");
+    return 1;
+}</pre>
+    <div class="theory" style="margin-top:14px">
+      <h3>In C++</h3>
+      <p><code>cout &lt;&lt;</code> and <code>cin &gt;&gt;</code> are operators, and each <strong>returns the stream itself</strong>. That is what lets you chain <code>cout &lt;&lt; a &lt;&lt; b</code>. A stream can be tested directly: it counts as true while it is in a good state.</p>
+    </div>
+    <pre class="code">if (cin &gt;&gt; age) { <i>/* read worked */</i> }
+else { cin.clear(); cin.ignore(1000, '\n'); }   <i>// reset, then discard the bad line</i>
+
+while (cin &gt;&gt; x) sum += x;     <i>// reads until end of input or bad data</i></pre>
+    <div class="theory">
+      <p>C++ has no character count to return. Failure is recorded in the stream's state, which you can query with <code>cin.fail()</code> and <code>cin.eof()</code>.</p>
+    </div>
+  </section>
+
+  <section id="spec">
+    <h2>Formatting output with printf</h2>
+    <div class="theory">
+      <p>A placeholder has the form <code>%[flags][width][.precision][length]type</code>. Only <code>%</code> and the type are required.</p>
+    </div>
+    <h3 style="margin-top:6px">Types</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Type</th><th>Prints</th><th>Example</th><th>Output</th></tr></thead>
+      <tbody>
+      <tr><td><code>%d</code> <code>%i</code></td><td>signed decimal <code>int</code></td><td><code>printf("%d", -42)</code></td><td><code>-42</code></td></tr>
+      <tr><td><code>%u</code></td><td>unsigned decimal</td><td><code>printf("%u", 42u)</code></td><td><code>42</code></td></tr>
+      <tr><td><code>%o</code></td><td>octal</td><td><code>printf("%o", 8)</code></td><td><code>10</code></td></tr>
+      <tr><td><code>%x</code> <code>%X</code></td><td>hexadecimal, lower or upper case</td><td><code>printf("%X", 255)</code></td><td><code>FF</code></td></tr>
+      <tr><td><code>%f</code></td><td>decimal fraction, 6 places by default</td><td><code>printf("%f", 3.5)</code></td><td><code>3.500000</code></td></tr>
+      <tr><td><code>%e</code> <code>%E</code></td><td>scientific notation</td><td><code>printf("%e", 1234.5)</code></td><td><code>1.234500e+03</code></td></tr>
+      <tr><td><code>%g</code> <code>%G</code></td><td>shorter of <code>%f</code> and <code>%e</code></td><td><code>printf("%g", 0.5)</code></td><td><code>0.5</code></td></tr>
+      <tr><td><code>%c</code></td><td>one character</td><td><code>printf("%c", 65)</code></td><td><code>A</code></td></tr>
+      <tr><td><code>%s</code></td><td>string</td><td><code>printf("%s", "hi")</code></td><td><code>hi</code></td></tr>
+      <tr><td><code>%p</code></td><td>pointer address</td><td><code>printf("%p", (void*)&amp;x)</code></td><td>machine specific</td></tr>
+      <tr><td><code>%%</code></td><td>a percent sign</td><td><code>printf("100%%")</code></td><td><code>100%</code></td></tr>
+      </tbody></table></div>
+    <h3 style="margin-top:20px">Flags, width, precision, length</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Part</th><th>Meaning</th><th>Example</th><th>Output (| marks the edges)</th></tr></thead>
+      <tbody>
+      <tr><td>width</td><td>minimum field width, padded with spaces on the left</td><td><code>%6d</code> with 42</td><td><code>|    42|</code></td></tr>
+      <tr><td><code>-</code></td><td>left align</td><td><code>%-6d</code> with 42</td><td><code>|42    |</code></td></tr>
+      <tr><td><code>0</code></td><td>pad with zeros</td><td><code>%06d</code> with 42</td><td><code>|000042|</code></td></tr>
+      <tr><td><code>+</code></td><td>always show the sign</td><td><code>%+d</code> with 42</td><td><code>|+42|</code></td></tr>
+      <tr><td>space</td><td>a space where a plus sign would be</td><td><code>% d</code> with 42</td><td><code>| 42|</code></td></tr>
+      <tr><td><code>#</code></td><td>alternate form: <code>0x</code> or <code>0</code> prefix</td><td><code>%#x</code> with 255</td><td><code>|0xff|</code></td></tr>
+      <tr><td><code>.n</code> with <code>f</code></td><td>digits after the point, rounded</td><td><code>%.2f</code> with 3.14159</td><td><code>|3.14|</code></td></tr>
+      <tr><td><code>.n</code> with <code>s</code></td><td>at most n characters</td><td><code>%.3s</code> with "computer"</td><td><code>|com|</code></td></tr>
+      <tr><td><code>.n</code> with <code>d</code></td><td>at least n digits</td><td><code>%.4d</code> with 42</td><td><code>|0042|</code></td></tr>
+      <tr><td><code>*</code></td><td>take width or precision from an argument</td><td><code>%*d</code> with 6, 42</td><td><code>|    42|</code></td></tr>
+      <tr><td><code>l</code> <code>ll</code> <code>h</code> <code>hh</code> <code>z</code></td><td>length: long, long long, short, char, <code>size_t</code></td><td><code>%ld</code> <code>%lld</code> <code>%zu</code></td><td></td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px">
+      <p><strong>Match the type.</strong> The placeholder must match the argument, or the result is undefined: <code>printf("%d", 2.5)</code> prints rubbish. For <code>printf</code>, a <code>float</code> is promoted to <code>double</code>, so <code>%f</code> serves both. For <code>scanf</code> the difference matters: <code>%f</code> reads a <code>float</code>, <code>%lf</code> reads a <code>double</code>.</p>
+    </div>
+  </section>
+
+  <section id="try">
+    <h2>Format lab</h2>
+    <div class="theory"><p>Type a format string and a value. The same value is used for every placeholder. The output is shown between bars so you can see the spaces.</p></div>
+    <div class="board">
+      <div class="row">
+        <label class="cap" for="fF" style="margin:0">Format</label><input class="ans" id="fF" value="%08.3f" spellcheck="false" autocomplete="off" style="max-width:260px">
+        <label class="cap" for="fV" style="margin:0">Value</label><input class="ans" id="fV" value="3.14159" spellcheck="false" autocomplete="off" style="max-width:200px">
+      </div>
+      <div class="tabs" id="fEx"></div>
+      <div class="fo" id="fOut" aria-live="polite"></div>
+      <p class="msg" id="fMsg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="cppfmt">
+    <h2>Formatting in C++</h2>
+    <div class="theory">
+      <p>C++ streams have no format string. You send <strong>manipulators</strong> into the stream. Include <code>&lt;iomanip&gt;</code> for those that take arguments. Most manipulators stay in effect for later output; <code>setw</code> is the exception and applies only to the next item.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Goal</th><th>C++</th><th>C equivalent</th></tr></thead>
+      <tbody>
+      <tr><td>field width</td><td><code>cout &lt;&lt; setw(6) &lt;&lt; 42;</code></td><td><code>%6d</code></td></tr>
+      <tr><td>fill character</td><td><code>cout &lt;&lt; setfill('0') &lt;&lt; setw(6) &lt;&lt; 42;</code></td><td><code>%06d</code></td></tr>
+      <tr><td>left or right align</td><td><code>left</code> <code>right</code></td><td><code>%-6d</code></td></tr>
+      <tr><td>fixed decimals</td><td><code>cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; x;</code></td><td><code>%.2f</code></td></tr>
+      <tr><td>scientific</td><td><code>cout &lt;&lt; scientific &lt;&lt; x;</code></td><td><code>%e</code></td></tr>
+      <tr><td>hex, octal, decimal</td><td><code>hex</code> <code>oct</code> <code>dec</code></td><td><code>%x</code> <code>%o</code> <code>%d</code></td></tr>
+      <tr><td>show <code>0x</code> prefix</td><td><code>showbase</code></td><td><code>%#x</code></td></tr>
+      <tr><td>upper-case hex digits</td><td><code>uppercase</code></td><td><code>%X</code></td></tr>
+      <tr><td>plus sign</td><td><code>showpos</code></td><td><code>%+d</code></td></tr>
+      <tr><td>print <code>true</code> / <code>false</code></td><td><code>boolalpha</code></td><td>none</td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px">
+      <p><strong>Precision without <code>fixed</code></strong> counts <em>significant digits</em>, not decimals: <code>cout &lt;&lt; setprecision(3) &lt;&lt; 3.14159;</code> prints <code>3.14</code>, and <code>3141.59</code> prints <code>3.14e+03</code>. Add <code>fixed</code> to count digits after the point.</p>
+      <p><strong>Modern option.</strong> C++20 has <code>std::format</code> and C++23 has <code>std::print</code>, which use a type-safe format string: <code>std::println("{:6.2f}", x);</code>. Support depends on your compiler version.</p>
+    </div>
+  </section>
+
+  <section id="pit">
+    <h2>Common traps</h2>
+    <div class="theory">
+      <ul>
+        <li><strong>Forgetting <code>&amp;</code> in <code>scanf</code>.</strong> <code>scanf("%d", n)</code> compiles but writes through a garbage address.</li>
+        <li><strong>Leftover newline.</strong> After <code>scanf("%d", &amp;n)</code> the Enter key is still waiting in the input. A following <code>scanf("%c", &amp;ch)</code> or <code>getchar()</code> reads that newline. Put a space before the placeholder, <code>scanf(" %c", &amp;ch)</code>, to skip white space. In C++ use <code>cin.ignore()</code> before <code>getline</code>.</li>
+        <li><strong>Unbounded <code>%s</code>.</strong> <code>scanf("%s", name)</code> can overflow the array. Give a limit: <code>%19s</code> for a 20-byte array. Better, use <code>fgets</code>.</li>
+        <li><strong>Words, not lines.</strong> <code>%s</code> and <code>cin &gt;&gt;</code> stop at the first space, so "Ada Lovelace" is read as just "Ada".</li>
+        <li><strong>Bad input is not skipped.</strong> If <code>scanf("%d")</code> sees <code>abc</code>, it leaves it in the input and returns 0. A loop that retries without discarding the text will spin forever. The same happens with <code>cin</code>, which also stays in a failed state until you call <code>clear()</code>.</li>
+        <li><strong>Wrong <code>EOF</code> check.</strong> Test the return value of the read, not <code>feof()</code> before it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="diff">
+    <h2>C and C++ compared</h2>
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>Feature</th><th>C</th><th>C++</th></tr></thead>
+      <tbody>
+      <tr><td>Header</td><td><code>&lt;stdio.h&gt;</code></td><td><code>&lt;iostream&gt;</code>; C code also works via <code>&lt;cstdio&gt;</code></td></tr>
+      <tr><td>Type safety</td><td>None: the placeholder must match by hand</td><td>The stream picks the right output for the type</td></tr>
+      <tr><td>Reading a variable</td><td>needs <code>&amp;</code></td><td>no <code>&amp;</code></td></tr>
+      <tr><td>Success check</td><td>count returned by <code>scanf</code></td><td>state of the stream: <code>if (cin &gt;&gt; x)</code></td></tr>
+      <tr><td>Formatting</td><td>format string</td><td>manipulators, or <code>std::format</code> (C++20)</td></tr>
+      <tr><td>Reading text with spaces</td><td><code>fgets</code></td><td><code>getline</code> into a <code>string</code></td></tr>
+      <tr><td>Strings</td><td><code>char</code> arrays, size set by you</td><td><code>string</code> grows by itself</td></tr>
+      <tr><td>Extensible to your own types</td><td>no</td><td>yes: overload <code>&lt;&lt;</code> and <code>&gt;&gt;</code></td></tr>
+      <tr><td>Speed</td><td>fast</td><td>similar, but add <code>ios::sync_with_stdio(false);</code> if you do not mix with <code>printf</code></td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px"><p>Both libraries work in a C++ program, but mixing <code>printf</code> and <code>cout</code> in one program is best avoided unless the streams are kept in sync (the default).</p></div>
+  </section>
+
+  <section id="practice">
+    <h2>Practice: what is the output?</h2>
+    <div class="board" style="margin-top:18px">
+      <pre class="code" id="qQ"></pre>
+      <div id="qO"></div>
+      <p class="msg" id="qM" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="qNew">Next question</button><span class="muted" id="qS" style="font-size:14px"></span></div>
+    </div>
+  </section>
+  </main>
+  <footer>Instructor: Dr. Shailesh Sivan</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- format lab: a small printf ---------- */
+function cfmt(fmt,val){
+  const re=/%([-+ 0#]*)(\d+)?(?:\.(\d+))?(?:hh|h|ll|l|z)?([diuoxXfeEcs%])/g;
+  let used=false,bad=null;
+  const out=fmt.replace(re,(m,fl,w,p,t)=>{
+    if(t==='%')return '%';
+    used=true;
+    w=w?+w:0;p=p===undefined?null:+p;
+    const left=fl.includes('-'),zero=fl.includes('0')&&!left,plus=fl.includes('+'),sp=fl.includes(' '),alt=fl.includes('#');
+    let sign='',pre='',body,num=true;
+    if('diuoxX'.includes(t)){
+      let n=Math.trunc(Number(val));if(isNaN(n)){bad='This value is not a number.';return m}
+      if(t==='d'||t==='i'){if(n<0){sign='-';n=-n}else if(plus)sign='+';else if(sp)sign=' ';body=String(n)}
+      else{n=n>>>0;body=n.toString(t==='u'?10:t==='o'?8:16);if(t==='X')body=body.toUpperCase();
+        if(alt&&n!==0)pre=t==='x'?'0x':t==='X'?'0X':t==='o'?'0':''}
+      if(p!==null)body=body.padStart(p,'0');
+    }else if('feE'.includes(t)){
+      let n=Number(val);if(val.trim()===''||isNaN(n)){bad='This value is not a number.';return m}
+      if(n<0||Object.is(n,-0)){sign='-';n=-n}else if(plus)sign='+';else if(sp)sign=' ';
+      const d=p===null?6:p;
+      body=t==='f'?n.toFixed(d):n.toExponential(d).replace(/e([+-])(\d)$/,'e$10$2');
+      if(t==='E')body=body.toUpperCase();
+    }else if(t==='c'){num=false;const v=val.trim();body=/^\d+$/.test(v)?String.fromCharCode(+v):(val[0]||'')}
+    else{num=false;body=String(val);if(p!==null)body=body.slice(0,p)}
+    const len=sign.length+pre.length+body.length;
+    if(len>=w)return sign+pre+body;
+    const pad=w-len;
+    if(left)return sign+pre+body+' '.repeat(pad);
+    if(zero&&num&&!('diuoxX'.includes(t)&&p!==null))return sign+pre+'0'.repeat(pad)+body;
+    return ' '.repeat(pad)+sign+pre+body;
+  });
+  return {out,used,bad};
+}
+{
+  const EX=['%d','%6d','%-6d|','%06d','%+d','%x','%#X','%f','%.2f','%8.3f','%e','%c','%.3s'];
+  $('#fEx').innerHTML=EX.map(f=>`<button class="btn">${esc(f)}</button>`).join('');
+  const run=()=>{
+    const r=cfmt($('#fF').value,$('#fV').value);
+    $('#fOut').textContent='|'+r.out+'|';
+    $('#fMsg').className='msg '+(r.bad?'bad':'muted');
+    $('#fMsg').textContent=r.bad||`printf would return ${r.out.length} (the characters between the bars).`+(r.used?'':' No placeholder was used, so the value is ignored.');
+  };
+  $('#fEx').onclick=e=>{const b=e.target.closest('button');if(b){$('#fF').value=b.textContent;run()}};
+  $('#fF').oninput=run;$('#fV').oninput=run;run();
+}
+
+/* ---------- practice ---------- */
+{
+  const QS=[
+   {c:'int n = printf("Hi\\n");\nprintf("%d", n);',o:['Hi, then 3 on the next line','Hi, then 2 on the next line','Hi, then 0 on the next line'],a:0,w:'printf counts every character written, including the newline: H, i and \\n make 3.'},
+   {c:'// input typed: 7 x\nint a = 0, b = 0;\nint r = scanf("%d %d", &a, &b);\nprintf("%d", r);',o:['0','1','2'],a:1,w:'7 is read into a, then x does not match %d. Only one item was stored.'},
+   {c:'printf("%d", printf("abc"));',o:['3abc','abc3','abc'],a:1,w:'The inner printf runs first, prints abc and returns 3. Then the outer one prints 3.'},
+   {c:'printf("[%6.2f]", 3.14159);',o:['[3.14]','[  3.14]','[3.14  ]'],a:1,w:'Two decimals gives 3.14, which is 4 characters, padded on the left to width 6.'},
+   {c:'printf("[%-5d]", 42);',o:['[   42]','[42   ]','[00042]'],a:1,w:'The minus flag aligns left, so the padding goes after the number.'},
+   {c:'printf("%x %o", 255, 8);',o:['ff 10','FF 8','255 8'],a:0,w:'255 is ff in hexadecimal and 8 is 10 in octal.'},
+   {c:'cout << setw(5) << 42 << 7;',o:['   427','42   7','   42 7'],a:0,w:'setw affects only the next item, 42, which becomes 3 spaces plus 42. Then 7 follows with no gap.'},
+   {c:'cout << setprecision(2) << 3.14159;',o:['3.14','3.1','3'],a:1,w:'Without fixed, precision counts significant digits, so two digits gives 3.1.'},
+   {c:'cout << fixed << setprecision(2) << 3.14159;',o:['3.14','3.1','3.14159'],a:0,w:'With fixed, precision counts digits after the decimal point.'},
+   {c:'// input typed: 42 abc\nint a; string s;\ncin >> a >> s;\ncout << a + 1 << s;',o:['43abc','42abc','43 abc'],a:0,w:'a is 42, so a + 1 is 43, written with no separator before abc.'}
+  ];
+  let i=0,right=0,tried=0,first=true;
+  const load=()=>{
+    first=true;const q=QS[i];
+    $('#qQ').textContent=q.c;$('#qM').textContent='';
+    $('#qO').innerHTML=q.o.map((t,k)=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('');
+  };
+  $('#qO').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    const q=QS[i],ok=+b.dataset.k===q.a;
+    if(first){tried++;if(ok)right++;first=false;$('#qS').textContent=`${right} correct on the first try out of ${tried}`}
+    b.classList.add(ok?'right':'wrong');
+    $('#qM').className='msg '+(ok?'good':'bad');
+    $('#qM').textContent=ok?'Correct. '+q.w:'Not that one. Try again.';
+    if(ok)document.querySelectorAll('#qO .opt').forEach(x=>x.disabled=true);
+  };
+  $('#qNew').onclick=()=>{i=(i+1)%QS.length;load()};
+  load();
+}
+</script>
+</body>
+</html>

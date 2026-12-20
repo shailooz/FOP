@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control structures in C and C++</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--surface:#fff;--ink:#1f2a44;--muted:#5d6985;--line:#dce1ee;--accent:#4a6fd6;--accent-ink:#fff;--hot:#a85a12;--ok:#1f774f;--shadow:0 1px 2px rgba(31,42,68,.06),0 14px 34px -14px rgba(31,42,68,.22);
+--code-bg:#222a45;--code-ink:#e3e9f7;--code-dim:#8b97b8;
+--k:hsl(215 85% 92%);--i:hsl(140 50% 88%);--c:hsl(45 90% 85%);--s:hsl(25 90% 89%);--o:hsl(350 85% 92%);--p:hsl(260 55% 92%);--x:#fff;
+--disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.55 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 64px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.01em;margin-top:26px}
+h2{font-size:clamp(23px,3vw,30px)}
+h3{font-size:18px;margin-top:14px}
+p{margin:0}
+.home{font-weight:600;font-size:14px;text-decoration:none}
+.intro{margin-top:10px;color:var(--muted);max-width:66ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.toc a:hover{border-color:var(--accent)}
+section{margin-top:56px;scroll-margin-top:20px}
+.theory{max-width:70ch;display:flex;flex-direction:column;gap:12px;margin:12px 0 22px}
+.theory ol,.theory ul{margin:0;padding-left:22px}
+code{font:500 .88em var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:pre-wrap}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(16px,2.6vw,28px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.row.sp{justify-content:space-between}
+.btn{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:7px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-weight:500;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg{font-size:15px;min-height:1.6em}
+.muted{color:var(--muted)}
+.bad{color:var(--hot);font-weight:500}
+.good{color:var(--ok);font-weight:600}
+.scroll{overflow-x:auto;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font:600 13px var(--sans);color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+.t-k{background:var(--k)}.t-i{background:var(--i)}.t-c{background:var(--c)}.t-s{background:var(--s)}.t-o{background:var(--o)}.t-p{background:var(--p)}.t-x{background:var(--x);color:var(--hot)}
+.toks{display:flex;flex-wrap:wrap;gap:8px}
+.tok{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 11px;border:1px solid rgba(31,42,68,.15);border-radius:10px;max-width:100%}
+.tok.t-x{border-color:var(--hot)}
+.tok b{font:500 16px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tok small{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{padding:4px 12px;border-radius:999px;border:1px solid rgba(31,42,68,.15);font-size:13.5px}
+textarea{width:100%;min-height:140px;resize:vertical;font:400 14.5px/1.6 var(--mono);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);tab-size:4}
+.kws{display:flex;flex-wrap:wrap;gap:6px}
+.kws code{padding:3px 9px}
+.cap{font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=search]{font:400 15px var(--mono);padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);min-width:0}
+.ans{font:500 18px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;max-width:240px;min-width:0}
+.q{font:500 clamp(18px,2.8vw,23px)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;font:400 13.5px/1.7 var(--mono);padding:14px 16px;overflow-x:auto;margin:0;white-space:pre}
+.code i{font-style:normal;color:var(--code-dim)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>*{min-width:0}
+.cols h3{margin:0 0 6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font:600 12px var(--sans);background:var(--p);margin-right:6px}
+.pill.c{background:var(--k)}.pill.p{background:var(--s)}
+.vars{display:flex;gap:12px;flex-wrap:wrap}
+.var{border:1.5px solid var(--ink);border-radius:12px;padding:8px 16px;min-width:110px;text-align:center;background:var(--bg)}
+.var small{display:block;color:var(--muted);font-size:12px}
+.var b{font:500 22px var(--mono)}
+.var.chg{background:var(--c)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:500 15px var(--mono)}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:hsl(140 50% 88%);border-color:var(--ok)}
+.opt.wrong{background:hsl(350 85% 92%);border-color:var(--hot)}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+svg.fc{display:block;width:100%;height:auto;max-width:var(--mw,420px);margin:0 auto;font:500 13px var(--mono)}
+.fc .n{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+.fc .t{fill:var(--p)}.fc .d{fill:var(--c)}.fc .io{fill:var(--k)}
+.fc text{text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.fc .l{fill:none;stroke:var(--ink);stroke-width:1.5}
+.fc .lab{font:600 12px var(--sans);fill:var(--muted)}
+.fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.fig figcaption{text-align:center;font-size:14px;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;align-items:end}
+select,input[type=number]{font:500 15px var(--mono);padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+input[type=number]{width:90px}
+.opt{white-space:pre}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Course"><a class="home" href="index.html">← Fundamentals of Programming</a></nav>
+  <header>
+    <h1>Control structures in C and C++</h1>
+    <p class="intro">A program is a list of statements, and <strong>control structures</strong> decide which statements run and how often. There are three kinds: sequence, branching (selection) and looping (repetition). Any algorithm can be built from these three. C and C++ share them almost completely, so this lesson covers them together and points out the few differences at the end.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#seq">Sequential</a><a href="#branch">Branching</a><a href="#loop">Looping</a><a href="#null">Empty body</a><a href="#lab">Labs</a><a href="#jump">Loop control</a><a href="#diff">C and C++ compared</a><a href="#practice">Practice</a>
+    </nav>
+  </header>
+
+  <main>
+  <section id="seq">
+    <h2>Sequential structure</h2>
+    <div class="theory">
+      <p>By default statements run one after another, from the top of <code>main</code> to the bottom. Nothing is skipped and nothing is repeated.</p>
+    </div>
+    <div class="figs">
+      <pre class="code">int a, b, sum;
+scanf("%d %d", &amp;a, &amp;b);
+sum = a + b;
+printf("%d", sum);</pre>
+      <figure class="fig"><svg class="fc" style="--mw:260px" viewBox="0 0 260 340" role="img" aria-label="Flowchart: sequential: read two numbers, add them, print the sum"><defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M130,47 L130,80" marker-end="url(#ar1)"/><path class="l" d="M130,120 L130,150" marker-end="url(#ar1)"/><path class="l" d="M130,190 L130,220" marker-end="url(#ar1)"/><path class="l" d="M130,260 L130,293" marker-end="url(#ar1)"/><rect class="n t" x="85.0" y="13.0" width="90" height="34" rx="17.0"/><text x="130" y="30">Start</text><polygon class="n io" points="67.0,80.0 217.0,80.0 193.0,120.0 43.0,120.0"/><text x="130" y="100">read a, b</text><rect class="n" x="55.0" y="150.0" width="150" height="40"/><text x="130" y="170">sum = a + b</text><polygon class="n io" points="67.0,220.0 217.0,220.0 193.0,260.0 43.0,260.0"/><text x="130" y="240">print sum</text><rect class="n t" x="85.0" y="293.0" width="90" height="34" rx="17.0"/><text x="130" y="310">End</text></svg><figcaption>Flowchart of a sequence</figcaption></figure>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <h3>Flowchart symbols</h3>
+      <p>Flowcharts in this lesson use the usual shapes: a <strong>rounded box</strong> for start and end, a <strong>parallelogram</strong> for input and output, a <strong>rectangle</strong> for a step that computes something, and a <strong>diamond</strong> for a yes or no decision. Arrows show the order of execution.</p>
+    </div>
+  </section>
+
+  <section id="branch">
+    <h2>Branching (selection)</h2>
+    <div class="theory">
+      <p>Branching lets the program choose between paths using a condition. In both languages a condition is true if it is <strong>not zero</strong> and false if it is zero. The comparison operators give <code>1</code> or <code>0</code> in C, and <code>true</code> or <code>false</code> in C++.</p>
+      <h3>if, if-else and else-if</h3>
+    </div>
+    <div class="figs">
+      <pre class="code">if (marks &gt;= 40)
+    printf("Pass");
+else
+    printf("Fail");
+
+<i>/* one branch only */</i>
+if (n &lt; 0)
+    n = -n;
+
+<i>/* several tests, first true wins */</i>
+if (m &gt;= 75)      grade = 'A';
+else if (m &gt;= 60) grade = 'B';
+else if (m &gt;= 40) grade = 'C';
+else              grade = 'F';</pre>
+      <figure class="fig"><svg class="fc" style="--mw:420px" viewBox="0 0 420 350" role="img" aria-label="Flowchart: if else with two branches that meet again"><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M210,47 L210,85" marker-end="url(#ar2)"/><path class="l" d="M135,115 L90,115 L90,195" marker-end="url(#ar2)"/><path class="l" d="M285,115 L330,115 L330,195" marker-end="url(#ar2)"/><path class="l" d="M90,235 L90,275 L210,275"/><path class="l" d="M330,235 L330,275 L210,275"/><path class="l" d="M210,275 L210,303" marker-end="url(#ar2)"/><rect class="n t" x="165.0" y="13.0" width="90" height="34" rx="17.0"/><text x="210" y="30">Start</text><polygon class="n d" points="210,85.0 285.0,115 210,145.0 135.0,115"/><text x="210" y="115">marks &gt;= 40?</text><rect class="n" x="15.0" y="195.0" width="150" height="40"/><text x="90" y="215">print &quot;Pass&quot;</text><rect class="n" x="255.0" y="195.0" width="150" height="40"/><text x="330" y="215">print &quot;Fail&quot;</text><rect class="n t" x="165.0" y="303.0" width="90" height="34" rx="17.0"/><text x="210" y="320">End</text><text class="lab" x="112" y="106">Yes</text><text class="lab" x="308" y="106">No</text></svg><figcaption>Flowchart of if-else: two paths that join again</figcaption></figure>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li>Use braces <code>{ }</code> when a branch has more than one statement. It is good practice even for one.</li>
+        <li><strong>Dangling else:</strong> an <code>else</code> belongs to the nearest unmatched <code>if</code>, whatever the indentation says.</li>
+        <li><strong><code>=</code> versus <code>==</code>:</strong> <code>if (x = 0)</code> assigns 0 to <code>x</code> and the condition is false. Write <code>if (x == 0)</code>.</li>
+        <li><strong>Conditional operator:</strong> <code>max = (a &gt; b) ? a : b;</code> is a short form of if-else that gives a value.</li>
+        <li>Conditions can be combined with <code>&amp;&amp;</code> (and), <code>||</code> (or) and <code>!</code> (not). They stop evaluating as soon as the answer is known.</li>
+      </ul>
+      <h3>switch</h3>
+      <p>When one variable is compared with several fixed values, <code>switch</code> is clearer than a ladder of <code>if</code>s. The switch value must be an integer or character, and each <code>case</code> label must be a constant.</p>
+    </div>
+    <div class="figs">
+      <pre class="code">switch (day) {
+    case 1:  printf("Mon"); break;
+    case 2:  printf("Tue"); break;
+    case 3:  printf("Wed"); break;
+    default: printf("Invalid");
+}</pre>
+      <figure class="fig"><svg class="fc" style="--mw:520px" viewBox="0 0 520 500" role="img" aria-label="Flowchart: switch: the first matching case runs, then break leaves the switch; default runs when nothing matches"><defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M150,47 L150,80" marker-end="url(#ar3)"/><path class="l" d="M150,140 L150,170" marker-end="url(#ar3)"/><path class="l" d="M150,230 L150,260" marker-end="url(#ar3)"/><path class="l" d="M150,320 L150,360" marker-end="url(#ar3)"/><path class="l" d="M150,400 L150,453" marker-end="url(#ar3)"/><path class="l" d="M225,110 L265,110" marker-end="url(#ar3)"/><path class="l" d="M415,110 L470,110"/><path class="l" d="M225,200 L265,200" marker-end="url(#ar3)"/><path class="l" d="M415,200 L470,200"/><path class="l" d="M225,290 L265,290" marker-end="url(#ar3)"/><path class="l" d="M415,290 L470,290"/><path class="l" d="M470,110 L470,425 L150,425"/><rect class="n t" x="105.0" y="13.0" width="90" height="34" rx="17.0"/><text x="150" y="30">Start</text><polygon class="n d" points="150,80.0 225.0,110 150,140.0 75.0,110"/><text x="150" y="110">day == 1?</text><polygon class="n d" points="150,170.0 225.0,200 150,230.0 75.0,200"/><text x="150" y="200">day == 2?</text><polygon class="n d" points="150,260.0 225.0,290 150,320.0 75.0,290"/><text x="150" y="290">day == 3?</text><rect class="n" x="265.0" y="90.0" width="150" height="40"/><text x="340" y="110">print &quot;Mon&quot;</text><rect class="n" x="265.0" y="180.0" width="150" height="40"/><text x="340" y="200">print &quot;Tue&quot;</text><rect class="n" x="265.0" y="270.0" width="150" height="40"/><text x="340" y="290">print &quot;Wed&quot;</text><rect class="n" x="75.0" y="360.0" width="150" height="40"/><text x="150" y="380">print &quot;Invalid&quot;</text><rect class="n t" x="105.0" y="453.0" width="90" height="34" rx="17.0"/><text x="150" y="470">End</text><text class="lab" x="162" y="154" style="text-anchor:start">No</text><text class="lab" x="162" y="244" style="text-anchor:start">No</text><text class="lab" x="162" y="334" style="text-anchor:start">No</text><text class="lab" x="238" y="102" style="text-anchor:middle">Yes</text><text class="lab" x="238" y="192" style="text-anchor:middle">Yes</text><text class="lab" x="238" y="282" style="text-anchor:middle">Yes</text></svg><figcaption>Flowchart of switch: each <code>break</code> jumps to the end</figcaption></figure>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li>Without <code>break</code> the program <strong>falls through</strong> and runs the next case as well. This is occasionally useful (<code>case 'a': case 'e':</code> sharing one action) but is more often a bug.</li>
+        <li><code>default</code> runs when no case matches. It may be placed anywhere, but last is usual.</li>
+        <li>Floating-point and string values cannot be switched on.</li>
+      </ul>
+      <h3>Why break matters in a switch</h3>
+      <p>A <code>case</code> label is only an <em>entry point</em>, not a block that ends by itself. Once a match is found, execution continues <strong>downwards through every following statement</strong>, including the next cases and <code>default</code>, until it meets a <code>break</code> or the closing brace. The chart below shows the same switch with the <code>break</code> lines removed. Entering at <code>x == 1</code> prints A, B, C, and then D from default, because the last case also flows on.</p>
+    </div>
+    <div class="figs">
+      <pre class="code">switch (x) {
+    case 1:  printf("A");
+    case 2:  printf("B");
+    case 3:  printf("C");
+    default: printf("D");
+}
+<i>// x = 2 prints BCD
+// x = 9 prints D</i></pre>
+      <figure class="fig"><svg class="fc" style="--mw:520px" viewBox="0 0 520 500" role="img" aria-label="Flowchart: switch without break: after a match the next case boxes run too"><defs><marker id="ar11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M150,47 L150,80" marker-end="url(#ar11)"/><path class="l" d="M150,140 L150,170" marker-end="url(#ar11)"/><path class="l" d="M150,230 L150,260" marker-end="url(#ar11)"/><path class="l" d="M150,320 L150,360" marker-end="url(#ar11)"/><path class="l" d="M150,400 L150,453" marker-end="url(#ar11)"/><path class="l" d="M225,110 L265,110" marker-end="url(#ar11)"/><path class="l" d="M225,200 L265,200" marker-end="url(#ar11)"/><path class="l" d="M225,290 L265,290" marker-end="url(#ar11)"/><path class="l" d="M340,130 L340,180" marker-end="url(#ar11)"/><path class="l" d="M340,220 L340,270" marker-end="url(#ar11)"/><path class="l" d="M340,310 L340,425 L150,425"/><rect class="n t" x="105.0" y="13.0" width="90" height="34" rx="17.0"/><text x="150" y="30">Start</text><polygon class="n d" points="150,80.0 225.0,110 150,140.0 75.0,110"/><text x="150" y="110">x == 1?</text><polygon class="n d" points="150,170.0 225.0,200 150,230.0 75.0,200"/><text x="150" y="200">x == 2?</text><polygon class="n d" points="150,260.0 225.0,290 150,320.0 75.0,290"/><text x="150" y="290">x == 3?</text><rect class="n" x="265.0" y="90.0" width="150" height="40"/><text x="340" y="110">print &quot;A&quot;</text><rect class="n" x="265.0" y="180.0" width="150" height="40"/><text x="340" y="200">print &quot;B&quot;</text><rect class="n" x="265.0" y="270.0" width="150" height="40"/><text x="340" y="290">print &quot;C&quot;</text><rect class="n" x="75.0" y="360.0" width="150" height="40"/><text x="150" y="380">print &quot;D&quot;</text><rect class="n t" x="105.0" y="453.0" width="90" height="34" rx="17.0"/><text x="150" y="470">End</text><text class="lab" x="162" y="154" style="text-anchor:start">No</text><text class="lab" x="162" y="244" style="text-anchor:start">No</text><text class="lab" x="162" y="334" style="text-anchor:start">No</text><text class="lab" x="238" y="102" style="text-anchor:middle">Yes</text><text class="lab" x="238" y="192" style="text-anchor:middle">Yes</text><text class="lab" x="238" y="282" style="text-anchor:middle">Yes</text></svg><figcaption>Without <code>break</code>: the case boxes are chained</figcaption></figure>
+    </div>
+    <div class="theory" style="margin-top:14px"><p>Try it. Switch the breaks on and off and change <code>x</code>:</p></div>
+    <div class="board">
+      <div class="row">
+        <label class="cap" for="swx" style="margin:0">x</label><input type="number" id="swx" value="2">
+        <label class="cap" for="swb" style="margin:0"><input type="checkbox" id="swb" checked> include <code>break</code> after each case</label>
+      </div>
+      <pre class="code" id="swc"></pre>
+      <p class="msg" id="swo" aria-live="polite"></p>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li>Forgetting <code>break</code> is one of the commonest C and C++ bugs, and the compiler does not complain by default. Most compilers can warn with <code>-Wimplicit-fallthrough</code>.</li>
+        <li>When fall-through is intended, say so in a comment (C++17 has the attribute <code>[[fallthrough]];</code>).</li>
+        <li>A <code>break</code> inside a switch inside a loop leaves the <em>switch</em> only. To leave the loop as well, use a flag, <code>return</code>, or <code>goto</code>. A <code>continue</code> in the same place does reach the loop.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="loop">
+    <h2>Looping (repetition)</h2>
+    <div class="theory">
+      <p>A loop repeats a block while a condition holds. Each pass through the body is an <strong>iteration</strong>. Every loop needs three things: a starting value, a condition, and a change that eventually makes the condition false. Without the change you get an infinite loop.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Loop</th><th>Form</th><th>Tests the condition</th><th>Minimum runs</th><th>Use it when</th></tr></thead>
+      <tbody>
+      <tr><td><code>while</code></td><td><code>while (cond) body</code></td><td>before the body (entry-controlled)</td><td>0</td><td>you do not know how many times in advance</td></tr>
+      <tr><td><code>do-while</code></td><td><code>do body while (cond);</code></td><td>after the body (exit-controlled)</td><td>1</td><td>the body must run at least once, such as a menu or input check</td></tr>
+      <tr><td><code>for</code></td><td><code>for (init; cond; update) body</code></td><td>before the body (entry-controlled)</td><td>0</td><td>you know the count, or have a counter</td></tr>
+      </tbody></table></div>
+    <div class="figs" style="margin-top:20px">
+      <figure class="fig"><svg class="fc" style="--mw:300px" viewBox="0 0 300 390" role="img" aria-label="Flowchart: while loop: test first, then run the body"><defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M150,47 L150,75" marker-end="url(#ar4)"/><path class="l" d="M150,115 L150,150" marker-end="url(#ar4)"/><path class="l" d="M150,210 L150,255" marker-end="url(#ar4)"/><path class="l" d="M75,275 L20,275 L20,132 L150,132" marker-end="url(#ar4)"/><path class="l" d="M225,180 L270,180 L270,360 L195,360" marker-end="url(#ar4)"/><rect class="n t" x="105.0" y="13.0" width="90" height="34" rx="17.0"/><text x="150" y="30">Start</text><rect class="n" x="75.0" y="75.0" width="150" height="40"/><text x="150" y="95">i = 1</text><polygon class="n d" points="150,150.0 225.0,180 150,210.0 75.0,180"/><text x="150" y="180">i &lt;= 3?</text><rect class="n" x="75.0" y="255.0" width="150" height="40"/><text x="150" y="275">print i; i++</text><rect class="n t" x="105.0" y="343.0" width="90" height="34" rx="17.0"/><text x="150" y="360">End</text><text class="lab" x="165" y="236" style="text-anchor:start">Yes</text><text class="lab" x="238" y="172">No</text></svg><figcaption><code>while</code></figcaption></figure>
+      <figure class="fig"><svg class="fc" style="--mw:300px" viewBox="0 0 300 390" role="img" aria-label="Flowchart: do while loop: run the body first, then test"><defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M150,47 L150,75" marker-end="url(#ar5)"/><path class="l" d="M150,115 L150,160" marker-end="url(#ar5)"/><path class="l" d="M150,200 L150,245" marker-end="url(#ar5)"/><path class="l" d="M75,275 L20,275 L20,137 L150,137" marker-end="url(#ar5)"/><path class="l" d="M150,305 L150,343" marker-end="url(#ar5)"/><rect class="n t" x="105.0" y="13.0" width="90" height="34" rx="17.0"/><text x="150" y="30">Start</text><rect class="n" x="75.0" y="75.0" width="150" height="40"/><text x="150" y="95">i = 1</text><rect class="n" x="75.0" y="160.0" width="150" height="40"/><text x="150" y="180">print i; i++</text><polygon class="n d" points="150,245.0 225.0,275 150,305.0 75.0,275"/><text x="150" y="275">i &lt;= 3?</text><rect class="n t" x="105.0" y="343.0" width="90" height="34" rx="17.0"/><text x="150" y="360">End</text><text class="lab" x="55" y="266" style="text-anchor:end">Yes</text><text class="lab" x="165" y="330" style="text-anchor:start">No</text></svg><figcaption><code>do-while</code></figcaption></figure>
+      <figure class="fig"><svg class="fc" style="--mw:300px" viewBox="0 0 300 460" role="img" aria-label="Flowchart: for loop: initialise once, test, body, update, repeat"><defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M150,47 L150,75" marker-end="url(#ar6)"/><path class="l" d="M150,115 L150,150" marker-end="url(#ar6)"/><path class="l" d="M150,210 L150,250" marker-end="url(#ar6)"/><path class="l" d="M150,290 L150,320" marker-end="url(#ar6)"/><path class="l" d="M75,340 L20,340 L20,132 L150,132" marker-end="url(#ar6)"/><path class="l" d="M225,180 L270,180 L270,430 L195,430" marker-end="url(#ar6)"/><rect class="n t" x="105.0" y="13.0" width="90" height="34" rx="17.0"/><text x="150" y="30">Start</text><rect class="n" x="75.0" y="75.0" width="150" height="40"/><text x="150" y="95">i = 1</text><polygon class="n d" points="150,150.0 225.0,180 150,210.0 75.0,180"/><text x="150" y="180">i &lt;= 3?</text><rect class="n" x="75.0" y="250.0" width="150" height="40"/><text x="150" y="270">print i</text><rect class="n" x="75.0" y="320.0" width="150" height="40"/><text x="150" y="340">i++</text><rect class="n t" x="105.0" y="413.0" width="90" height="34" rx="17.0"/><text x="150" y="430">End</text><text class="lab" x="165" y="232" style="text-anchor:start">Yes</text><text class="lab" x="238" y="172">No</text></svg><figcaption><code>for</code></figcaption></figure>
+    </div>
+    <div class="figs" style="margin-top:20px;align-items:start">
+      <pre class="code">int i = 1;
+while (i &lt;= 3) {
+    printf("%d ", i);
+    i++;
+}</pre>
+      <pre class="code">int i = 1;
+do {
+    printf("%d ", i);
+    i++;
+} while (i &lt;= 3);   <i>// ; needed</i></pre>
+      <pre class="code">for (int i = 1; i &lt;= 3; i++) {
+    printf("%d ", i);
+}</pre>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <p>All three print <code>1 2 3</code>. The <code>for</code> loop keeps the start, test and update on one line, so it is hard to forget one of them.</p>
+      <ul>
+        <li><strong>Stray semicolon:</strong> <code>for (i = 0; i &lt; 3; i++);</code> has an empty body. The block after it runs once.</li>
+        <li>Any part of a <code>for</code> may be empty. <code>for (;;)</code> loops forever until a <code>break</code> or <code>return</code>.</li>
+        <li><strong>Nested loops:</strong> the inner loop runs completely for each pass of the outer loop. Two loops of 3 passes each give 9 runs of the inner body.</li>
+        <li>Declaring the counter inside the <code>for</code> (<code>for (int i = 0; ...)</code>) is allowed from C99 and in C++. The variable then exists only inside the loop.</li>
+        <li><strong>Off-by-one:</strong> <code>i &lt; n</code> runs <code>n</code> times starting at 0, while <code>i &lt;= n</code> runs one more.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="null">
+    <h2>Empty (null) body</h2>
+    <div class="theory">
+      <p>A lone semicolon is the <strong>null statement</strong>: it does nothing. It is a valid body for <code>if</code>, <code>while</code> and <code>for</code>. Sometimes that is exactly what you want, and more often it is a typing slip.</p>
+      <h3>The accidental semicolon</h3>
+      <p>The semicolon after the condition <em>ends</em> the statement. The block below it is then an ordinary block that always runs.</p>
+    </div>
+    <div class="figs">
+      <pre class="code">if (x &gt; 5);              <i>// empty body</i>
+    printf("big");        <i>// runs for every x</i>
+
+for (i = 0; i &lt; 3; i++);
+    printf("x");          <i>// runs once, not 3 times</i></pre>
+      <figure class="fig"><svg class="fc" style="--mw:340px" viewBox="0 0 340 390" role="img" aria-label="Flowchart: if with an empty body: both paths reach the next statement"><defs><marker id="ar9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M110,47 L110,85" marker-end="url(#ar9)"/><path class="l" d="M185,115 L230,115" marker-end="url(#ar9)"/><path class="l" d="M280,135 L280,215 L110,215"/><path class="l" d="M110,145 L110,260" marker-end="url(#ar9)"/><path class="l" d="M280,215 L110,215" marker-end="url(#ar9)"/><path class="l" d="M110,300 L110,343" marker-end="url(#ar9)"/><rect class="n t" x="65.0" y="13.0" width="90" height="34" rx="17.0"/><text x="110" y="30">Start</text><polygon class="n d" points="110,85.0 185.0,115 110,145.0 35.0,115"/><text x="110" y="115">x &gt; 5?</text><rect class="n" x="230.0" y="95.0" width="100" height="40"/><text x="280" y="115">; (empty)</text><rect class="n" x="35.0" y="260.0" width="150" height="40"/><text x="110" y="280">print &quot;big&quot;</text><rect class="n t" x="65.0" y="343.0" width="90" height="34" rx="17.0"/><text x="110" y="360">End</text><text class="lab" x="195" y="107" style="text-anchor:middle">Yes</text><text class="lab" x="124" y="170" style="text-anchor:start">No</text></svg><figcaption><code>if (x &gt; 5);</code> both paths continue to the print</figcaption></figure>
+      <figure class="fig"><svg class="fc" style="--mw:300px" viewBox="0 0 300 530" role="img" aria-label="Flowchart: for loop with an empty body: it only counts, then the next statement runs once"><defs><marker id="ar10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M150,47 L150,75" marker-end="url(#ar10)"/><path class="l" d="M150,115 L150,150" marker-end="url(#ar10)"/><path class="l" d="M150,210 L150,250" marker-end="url(#ar10)"/><path class="l" d="M150,290 L150,320" marker-end="url(#ar10)"/><path class="l" d="M75,340 L20,340 L20,132 L150,132" marker-end="url(#ar10)"/><path class="l" d="M225,180 L270,180 L270,430 L225,430" marker-end="url(#ar10)"/><path class="l" d="M150,450 L150,483" marker-end="url(#ar10)"/><rect class="n t" x="105.0" y="13.0" width="90" height="34" rx="17.0"/><text x="150" y="30">Start</text><rect class="n" x="75.0" y="75.0" width="150" height="40"/><text x="150" y="95">i = 0</text><polygon class="n d" points="150,150.0 225.0,180 150,210.0 75.0,180"/><text x="150" y="180">i &lt; 3?</text><rect class="n" x="75.0" y="250.0" width="150" height="40"/><text x="150" y="270">; (empty body)</text><rect class="n" x="75.0" y="320.0" width="150" height="40"/><text x="150" y="340">i++</text><rect class="n" x="75.0" y="410.0" width="150" height="40"/><text x="150" y="430">print &quot;x&quot;</text><rect class="n t" x="105.0" y="483.0" width="90" height="34" rx="17.0"/><text x="150" y="500">End</text><text class="lab" x="165" y="232" style="text-anchor:start">Yes</text><text class="lab" x="238" y="172">No</text></svg><figcaption><code>for (...);</code> the loop only counts</figcaption></figure>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <h3>Useful empty bodies</h3>
+      <p>When the work is done by the condition or the update part itself, an empty body is deliberate. Write it on its own line with a comment, or as <code>{ }</code>, so readers see it is intended.</p>
+    </div>
+    <pre class="code">while ((ch = getchar()) != '\n')   <i>// discard the rest of the line</i>
+    ;
+
+for (i = 0; s[i] != '\0'; i++)      <i>// find the string length</i>
+    { }
+
+while (*dst++ = *src++)             <i>// copy a string, stops after '\0'</i>
+    ;
+
+for (i = 0; i &lt; 1000000; i++)       <i>// crude delay</i>
+    ;</pre>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li><code>while (cond);</code> with the semicolon by mistake is worse: if the condition stays true the program <strong>hangs</strong>, because nothing in the empty body can change it.</li>
+        <li>An <code>else</code> with an empty body is legal but pointless. An <code>if</code> with an empty body and a real <code>else</code> (<code>if (ok) ; else fail();</code>) is better written as <code>if (!ok) fail();</code>.</li>
+        <li>An empty loop may be removed by an optimising compiler if it has no effect, so it is not a reliable delay.</li>
+        <li>Switching on compiler warnings (<code>-Wall</code>) usually reports <em>"suggest braces around empty body"</em> for the accidental case.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="lab">
+    <h2>Loop lab</h2>
+    <div class="theory"><p><strong>1. Test first or test last.</strong> Pick a loop and a start and end value. Try a start larger than the end and compare <code>while</code> with <code>do-while</code>.</p></div>
+    <div class="board">
+      <div class="row">
+        <label class="cap" for="l1k" style="margin:0">Loop</label>
+        <select id="l1k"><option value="while">while</option><option value="do">do-while</option><option value="for">for</option></select>
+        <label class="cap" for="l1s" style="margin:0">Start</label><input type="number" id="l1s" value="1">
+        <label class="cap" for="l1e" style="margin:0">End</label><input type="number" id="l1e" value="5">
+      </div>
+      <pre class="code" id="l1c"></pre>
+      <p class="msg" id="l1o" aria-live="polite"></p>
+    </div>
+    <div class="theory" style="margin-top:22px"><p><strong>2. break and continue.</strong> A <code>for</code> loop runs <code>i</code> from 1 to the end value. Leave a box empty to turn that statement off.</p></div>
+    <div class="board">
+      <div class="row">
+        <label class="cap" for="l2n" style="margin:0">End</label><input type="number" id="l2n" value="10">
+        <label class="cap" for="l2b" style="margin:0"><code>break</code> when i ==</label><input type="number" id="l2b" value="8">
+        <label class="cap" for="l2c" style="margin:0"><code>continue</code> when i is a multiple of</label><input type="number" id="l2c" value="3">
+      </div>
+      <pre class="code" id="l2c2"></pre>
+      <p class="msg" id="l2o" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="jump">
+    <h2>Loop control statements (unconditional branching)</h2>
+    <div class="theory">
+      <p>The branching in <code>if</code> and <code>switch</code> depends on a condition. These statements <strong>jump at once</strong>, with no test of their own. They are usually placed inside an <code>if</code>, which supplies the condition. This is called <em>unconditional branching</em>.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Statement</th><th>What it does</th><th>Where it can be used</th></tr></thead>
+      <tbody>
+      <tr><td><code>break;</code></td><td>Leaves the <strong>innermost</strong> loop or switch and continues after it.</td><td>loops, <code>switch</code></td></tr>
+      <tr><td><code>continue;</code></td><td>Skips the rest of the body and starts the next iteration. In a <code>for</code> it goes to the update part; in <code>while</code> and <code>do-while</code> it goes to the condition test.</td><td>loops only</td></tr>
+      <tr><td><code>goto label;</code></td><td>Jumps to a labelled statement in the same function.</td><td>anywhere in a function</td></tr>
+      <tr><td><code>return value;</code></td><td>Ends the whole function, and so any loops inside it.</td><td>functions</td></tr>
+      <tr><td><code>exit(code);</code></td><td>Ends the whole program. Needs <code>stdlib.h</code> (<code>cstdlib</code> in C++).</td><td>anywhere</td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:20px"><h3>break and continue</h3></div>
+    <div class="figs" style="align-items:start">
+      <pre class="code">for (x = 1; x &lt;= 8; x++) {
+    if (x == 6)     break;
+    if (x % 2 == 0) continue;
+    printf("%d ", x);
+}
+<i>// prints: 1 3 5</i></pre>
+      <figure class="fig"><svg class="fc" style="--mw:520px" viewBox="0 0 520 670" role="img" aria-label="Flowchart: a for loop with break and continue"><defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M200,47 L200,75" marker-end="url(#ar7)"/><path class="l" d="M200,115 L200,150" marker-end="url(#ar7)"/><path class="l" d="M200,210 L200,245" marker-end="url(#ar7)"/><path class="l" d="M200,305 L200,340" marker-end="url(#ar7)"/><path class="l" d="M200,400 L200,440" marker-end="url(#ar7)"/><path class="l" d="M200,480 L200,510" marker-end="url(#ar7)"/><path class="l" d="M200,550 L200,585 L30,585 L30,132 L200,132" marker-end="url(#ar7)"/><path class="l" d="M275,180 L480,180"/><path class="l" d="M275,275 L480,275"/><path class="l" d="M480,180 L480,635 L245,635" marker-end="url(#ar7)"/><path class="l" d="M125,370 L80,370 L80,530 L125,530" marker-end="url(#ar7)"/><rect class="n t" x="155.0" y="13.0" width="90" height="34" rx="17.0"/><text x="200" y="30">Start</text><rect class="n" x="125.0" y="75.0" width="150" height="40"/><text x="200" y="95">x = 1</text><polygon class="n d" points="200,150.0 275.0,180 200,210.0 125.0,180"/><text x="200" y="180">x &lt;= 8?</text><polygon class="n d" points="200,245.0 275.0,275 200,305.0 125.0,275"/><text x="200" y="275">x == 6?</text><polygon class="n d" points="200,340.0 275.0,370 200,400.0 125.0,370"/><text x="200" y="370">x % 2 == 0?</text><rect class="n" x="125.0" y="440.0" width="150" height="40"/><text x="200" y="460">print x</text><rect class="n" x="125.0" y="510.0" width="150" height="40"/><text x="200" y="530">x++</text><rect class="n t" x="155.0" y="618.0" width="90" height="34" rx="17.0"/><text x="200" y="635">End</text><text class="lab" x="214" y="232" style="text-anchor:start">Yes</text><text class="lab" x="214" y="326" style="text-anchor:start">No</text><text class="lab" x="214" y="420" style="text-anchor:start">No</text><text class="lab" x="290" y="172" style="text-anchor:start">No: loop ends</text><text class="lab" x="290" y="267" style="text-anchor:start">Yes: break</text><text class="lab" x="88" y="420" style="text-anchor:start">Yes: continue</text></svg><figcaption>The flowchart of the loop on the left</figcaption></figure>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <p>Following the chart: <code>x</code> = 1 is printed; 2 is skipped by <code>continue</code>; 3 is printed; 4 is skipped; 5 is printed; 6 triggers <code>break</code>, so the loop ends and 7 and 8 are never reached.</p>
+      <p><strong>Danger with <code>continue</code> in <code>while</code>.</strong> If the counter is changed at the bottom of the body, <code>continue</code> skips that change and the loop may never end. In a <code>for</code> loop the update always runs.</p>
+      <h3>goto</h3>
+      <p><code>goto</code> transfers control to a <strong>label</strong>: a name followed by a colon, placed before a statement. It is the only jump that can go forward or backward to any point in the function.</p>
+    </div>
+    <div class="figs" style="align-items:start">
+      <pre class="code">for (i = 0; i &lt; r; i++) {
+    for (j = 0; j &lt; c; j++) {
+        if (a[i][j] == key) {
+            goto found;    <i>// leaves both loops</i>
+        }
+    }
+}
+printf("Not found\n");
+return 0;
+
+found:
+    printf("Found at %d,%d\n", i, j);</pre>
+      <figure class="fig"><svg class="fc" style="--mw:300px" viewBox="0 0 300 490" role="img" aria-label="Flowchart: goto jumps straight to a label and skips the code between"><defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2a44"/></marker></defs><path class="l" d="M150,47 L150,80" marker-end="url(#ar8)"/><path class="l" d="M150,140 L150,180" marker-end="url(#ar8)"/><path class="l" d="M150,310 L150,360" marker-end="url(#ar8)"/><path class="l" d="M150,400 L150,443" marker-end="url(#ar8)"/><path class="l" d="M75,200 L40,200 L40,380 L75,380" marker-end="url(#ar8)"/><path class="l" d="M225,110 L250,110 L250,290 L225,290" marker-end="url(#ar8)"/><rect class="n t" x="105.0" y="13.0" width="90" height="34" rx="17.0"/><text x="150" y="30">Start</text><polygon class="n d" points="150,80.0 225.0,110 150,140.0 75.0,110"/><text x="150" y="110">found?</text><rect class="n" x="75.0" y="180.0" width="150" height="40"/><text x="150" y="200">goto done</text><rect class="n" x="75.0" y="270.0" width="150" height="40"/><text x="150" y="290">more work</text><rect class="n" x="75.0" y="360.0" width="150" height="40"/><text x="150" y="380">done: print result</text><rect class="n t" x="105.0" y="443.0" width="90" height="34" rx="17.0"/><text x="150" y="460">End</text><text class="lab" x="165" y="152" style="text-anchor:start">Yes</text><text class="lab" x="238" y="102">No</text></svg><figcaption>goto skips the statements between it and the label</figcaption></figure>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li>A <code>break</code> leaves only <strong>one</strong> loop. Leaving two or more nested loops at once is the one case where <code>goto</code> is still considered reasonable, as above. A flag variable or a function with <code>return</code> are alternatives.</li>
+        <li>Free use of <code>goto</code> makes a program hard to follow ("spaghetti code"), because the order of execution no longer matches the order of the text. Prefer <code>if</code>, loops and functions.</li>
+        <li>The label and the <code>goto</code> must be in the <strong>same function</strong>. Labels have their own name space, so a label may share a name with a variable.</li>
+        <li>In C++ a <code>goto</code> may not jump forward past the declaration of a variable that has an initialiser. C allows it in most cases, but the variable is then uninitialised.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="diff">
+    <h2>C and C++ compared</h2>
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>Feature</th><th>C</th><th>C++</th></tr></thead>
+      <tbody>
+      <tr><td>Result of a comparison</td><td><code>int</code> 1 or 0</td><td><code>bool</code> true or false</td></tr>
+      <tr><td>Type for conditions</td><td>any scalar; <code>bool</code> is in <code>stdbool.h</code> (built in from C23)</td><td><code>bool</code> is built in</td></tr>
+      <tr><td>Declaring a variable in the <code>for</code> header</td><td>C99 and later</td><td>always</td></tr>
+      <tr><td>Declaring a variable in the <code>if</code> or <code>switch</code> header</td><td>no</td><td>C++17: <code>if (int n = f(); n &gt; 0)</code></td></tr>
+      <tr><td>Looping over a collection</td><td>index loop only</td><td>range-based: <code>for (int v : arr)</code></td></tr>
+      <tr><td>Declaring a variable in a <code>case</code></td><td>allowed, but a label cannot directly precede a declaration before C23</td><td>cannot jump past an initialised variable; wrap the case in <code>{ }</code></td></tr>
+      <tr><td><code>goto</code> past an initialiser</td><td>allowed (value undefined)</td><td>error</td></tr>
+      <tr><td>Compile-time branch</td><td>preprocessor <code>#if</code></td><td>also <code>if constexpr</code> (C++17)</td></tr>
+      <tr><td>Exceptions as another way to leave a block</td><td>no</td><td><code>try</code>, <code>catch</code>, <code>throw</code></td></tr>
+      </tbody></table></div>
+    <div class="theory" style="margin-top:14px">
+      <p>A C++ range-based loop:</p>
+    </div>
+    <pre class="code">int marks[] = {70, 55, 90};
+for (int m : marks)
+    cout &lt;&lt; m &lt;&lt; " ";    <i>// 70 55 90</i></pre>
+  </section>
+
+  <section id="practice">
+    <h2>Practice: what is the output?</h2>
+    <div class="board" style="margin-top:18px">
+      <pre class="code" id="qQ"></pre>
+      <div id="qO"></div>
+      <p class="msg" id="qM" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="qNew">Next question</button><span class="muted" id="qS" style="font-size:14px"></span></div>
+    </div>
+  </section>
+  </main>
+  <footer>Instructor: Dr. Shailesh Sivan</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const num=(id,d)=>{const v=$(id).value.trim();return v===''?null:Math.trunc(+v)};
+
+/* ---------- lab 1 ---------- */
+{
+  const run=()=>{
+    const k=$('#l1k').value,s=num('#l1s'),e=num('#l1e');
+    if(s===null||e===null||isNaN(s)||isNaN(e)){$('#l1o').textContent='Enter two whole numbers.';return}
+    const code={
+      while:`int i = ${s};\nwhile (i <= ${e}) {\n    printf("%d ", i);\n    i++;\n}`,
+      do:`int i = ${s};\ndo {\n    printf("%d ", i);\n    i++;\n} while (i <= ${e});`,
+      for:`for (int i = ${s}; i <= ${e}; i++) {\n    printf("%d ", i);\n}`}[k];
+    $('#l1c').textContent=code;
+    const out=[];
+    if(k==='do'){out.push(s);for(let i=s+1;i<=e&&out.length<500;i++)out.push(i)}
+    else for(let i=s;i<=e&&out.length<500;i++)out.push(i);
+    const shown=out.length>20?out.slice(0,20).join(' ')+' ...':out.join(' ');
+    $('#l1o').textContent=`Output: ${out.length?shown:'(nothing)'}  The body ran ${out.length>=500?'500+':out.length} time${out.length===1?'':'s'}.`+
+      (k==='do'&&s>e?' The do-while ran once even though the condition was false from the start.':'')+
+      (k!=='do'&&s>e?' The condition was false at the first test, so the body never ran.':'');
+  };
+  ['#l1k','#l1s','#l1e'].forEach(i=>$(i).oninput=run);run();
+}
+
+/* ---------- switch lab ---------- */
+{
+  const run=()=>{
+    const x=num('#swx'),br=$('#swb').checked;
+    const lines=['A','B','C'].map((m,i)=>`    case ${i+1}:  printf("${m}");`+(br?' break;':''));
+    $('#swc').textContent=`switch (x) {\n${lines.join('\n')}\n    default: printf("D");\n}`;
+    if(x===null||isNaN(x)){$('#swo').textContent='Enter a whole number.';return}
+    const L=['A','B','C','D'];let at=x>=1&&x<=3?x-1:3,out='';
+    for(let k=at;k<4;k++){out+=L[k];if(br&&k<3)break}
+    $('#swo').textContent=`x = ${x} prints: ${out}`+(!br&&out.length>1?'. It fell through into the cases below.':'');
+  };
+  ['#swx','#swb'].forEach(i=>$(i).oninput=run);run();
+}
+
+/* ---------- lab 2 ---------- */
+{
+  const run=()=>{
+    const n=num('#l2n'),b=num('#l2b'),c=num('#l2c');
+    if(n===null||isNaN(n)){$('#l2o').textContent='Enter the end value.';return}
+    let code=`for (int i = 1; i <= ${n}; i++) {\n`;
+    if(b!==null)code+=`    if (i == ${b}) break;\n`;
+    if(c!==null&&c!==0)code+=`    if (i % ${c} == 0) continue;\n`;
+    code+='    printf("%d ", i);\n}';
+    $('#l2c2').textContent=code;
+    const out=[];let why='';
+    for(let i=1;i<=Math.min(n,500);i++){
+      if(b!==null&&i===b){why=` break ended the loop at i = ${i}.`;break}
+      if(c!==null&&c!==0&&i%c===0)continue;
+      out.push(i);
+    }
+    $('#l2o').textContent='Output: '+(out.length?out.join(' '):'(nothing)')+'.'+why;
+  };
+  ['#l2n','#l2b','#l2c'].forEach(i=>$(i).oninput=run);run();
+}
+
+/* ---------- practice ---------- */
+{
+  const QS=[
+   {c:'for (i = 0; i < 3; i++)\n    printf("%d ", i);',o:['0 1 2 ','1 2 3 ','0 1 2 3 '],a:0,w:'i starts at 0 and the loop stops before i reaches 3.'},
+   {c:'int i = 5;\ndo {\n    printf("%d ", i);\n} while (i < 3);',o:['nothing','5 ','5 5 5 ... forever'],a:1,w:'A do-while runs its body once before testing. The test then fails.'},
+   {c:'for (i = 1; i <= 5; i++) {\n    if (i == 3) continue;\n    printf("%d ", i);\n}',o:['1 2 ','1 2 4 5 ','1 2 3 4 5 '],a:1,w:'continue skips only the print for i = 3. The loop carries on.'},
+   {c:'for (i = 1; i <= 5; i++) {\n    if (i == 3) break;\n    printf("%d ", i);\n}',o:['1 2 ','1 2 4 5 ','1 2 3 '],a:0,w:'break ends the whole loop when i is 3, before the print.'},
+   {c:'int x = 5;\nif (x = 0)\n    printf("A");\nelse\n    printf("B");',o:['A','B','Compile error'],a:1,w:'x = 0 is an assignment. It gives 0, which is false, so the else branch runs.'},
+   {c:'int x = 2;\nswitch (x) {\n    case 1: printf("A");\n    case 2: printf("B");\n    case 3: printf("C");\n    default: printf("D");\n}',o:['B','BC','BCD'],a:2,w:'No break, so after the match at case 2 the program falls through case 3 and default.'},
+   {c:'for (i = 0; i < 3; i++);\nprintf("x");',o:['x','xxx','Nothing is printed'],a:0,w:'The semicolon is an empty loop body. The printf is outside the loop and runs once.'},
+   {c:'for (i = 1; i <= 3; i++)\n    for (j = 1; j <= 3; j++) {\n        if (j == 2) break;\n        printf("%d%d ", i, j);\n    }',o:['11 21 31 ','11 12 21 22 31 32 ','11 '],a:0,w:'break leaves only the inner loop, so each value of i prints j = 1 and then moves on.'},
+   {c:'int x = 2;\nif (x > 5);\n    printf("big");',o:['big','Nothing is printed','Compile error'],a:0,w:'The semicolon is an empty if body. The printf is a separate statement that always runs.'},
+   {c:'int x = 3;\nswitch (x) {\n    case 3: printf("C"); break;\n    case 4: printf("D");\n}\nprintf("E");',o:['C','CE','CDE'],a:1,w:'break leaves only the switch. Then the statement after the switch, printf("E"), runs.'},
+   {c:'int n = 0;\nwhile (n < 10) {\n    n += 4;\n}\nprintf("%d", n);',o:['8','10','12'],a:2,w:'n goes 0, 4, 8, 12. At 8 the test still passes, so one more step gives 12.'},
+   {c:'for (i = 0; i < 5; i++) {\n    if (i == 2) goto end;\n    printf("%d ", i);\n}\nend:\nprintf("done");',o:['0 1 done','0 1 2 3 4 done','0 1 '],a:0,w:'At i = 2 the goto jumps past the loop to the label, and done is printed.'}
+  ];
+  let i=0,right=0,tried=0,first=true;
+  const load=()=>{
+    first=true;const q=QS[i];
+    $('#qQ').textContent=q.c;$('#qM').textContent='';
+    $('#qO').innerHTML=q.o.map((t,k)=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('');
+  };
+  $('#qO').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    const q=QS[i],ok=+b.dataset.k===q.a;
+    if(first){tried++;if(ok)right++;first=false;$('#qS').textContent=`${right} correct on the first try out of ${tried}`}
+    b.classList.add(ok?'right':'wrong');
+    $('#qM').className='msg '+(ok?'good':'bad');
+    $('#qM').textContent=ok?'Correct. '+q.w:'Not that one. Try again.';
+    if(ok)document.querySelectorAll('#qO .opt').forEach(x=>x.disabled=true);
+  };
+  $('#qNew').onclick=()=>{i=(i+1)%QS.length;load()};
+  load();
+}
+</script>
+</body>
+</html>
