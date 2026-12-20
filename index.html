@@ -48,6 +48,7 @@ h2{font-size:30px;margin:48px 0 18px;scroll-margin-top:16px}
 footer{margin-top:52px;border-top:1.5px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
 @media (max-width:760px){header{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+footer a{color:inherit;text-underline-offset:3px}footer a:hover{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -79,7 +80,7 @@ footer{margin-top:52px;border-top:1.5px solid var(--line);padding-top:16px;color
     <ol class="list" id="lessons"></ol>
   </main>
 
-  <footer>Instructor: Dr. Shailesh Sivan</footer>
+  <footer>Instructor: Dr. Shailesh Sivan · <a href="https://shaileshsivan.info" target="_blank" rel="noopener">shaileshsivan.info</a> · <a href="mailto:shaileshsivan@gmail.com">shaileshsivan@gmail.com</a></footer>
 </div>
 
 <script>
@@ -108,7 +109,7 @@ const LESSONS = [
     file: 'functions.html',
     icon: 'f(x) → y',
     title: 'Functions in C and C++',
-    summary: 'Declaring, defining and calling functions, parameters, pass by value, return, scope, built-in functions, then how C++ differs.'
+    summary: 'Declaring, defining and calling functions, parameters, return values, scope, built-in functions, then how C++ differs.'
   },
   {
     file: 'io.html',
@@ -118,7 +119,7 @@ const LESSONS = [
   },
   {
     file: 'control.html',
-    icon: 'if · for · goto',
+    icon: 'if · for',
     title: 'Control structures',
     summary: 'Sequence, branching and looping with flowcharts, plus break, continue and goto as unconditional branching.'
   },

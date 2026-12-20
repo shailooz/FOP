@@ -96,10 +96,12 @@ svg.fc{display:block;width:100%;height:auto;max-width:var(--mw,420px);margin:0 a
 .fc .lab{font:600 12px var(--sans);fill:var(--muted)}
 .fig{margin:0;display:flex;flex-direction:column;gap:6px}
 .fig figcaption{text-align:center;font-size:14px;color:var(--muted)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;align-items:center}
+.figs>*{min-width:0}
 select,input[type=number]{font:500 15px var(--mono);padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
 input[type=number]{width:90px}
 .opt{white-space:pre}
+footer a{color:inherit;text-underline-offset:3px}footer a:hover{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -411,7 +413,7 @@ for (int m : marks)
     </div>
   </section>
   </main>
-  <footer>Instructor: Dr. Shailesh Sivan</footer>
+  <footer>Instructor: Dr. Shailesh Sivan · <a href="https://shaileshsivan.info" target="_blank" rel="noopener">shaileshsivan.info</a> · <a href="mailto:shaileshsivan@gmail.com">shaileshsivan@gmail.com</a></footer>
 </div>
 
 <script>
