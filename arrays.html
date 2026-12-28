@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentals of arrays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--surface:#fff;--ink:#1f2a44;--muted:#5d6985;--line:#dce1ee;--accent:#4a6fd6;--accent-ink:#fff;--hot:#a85a12;--ok:#1f774f;--shadow:0 1px 2px rgba(31,42,68,.06),0 14px 34px -14px rgba(31,42,68,.22);
+--code-bg:#222a45;--code-ink:#e3e9f7;--code-dim:#8b97b8;
+--k:hsl(215 85% 92%);--i:hsl(140 50% 88%);--c:hsl(45 90% 85%);--s:hsl(25 90% 89%);--o:hsl(350 85% 92%);--p:hsl(260 55% 92%);--x:#fff;
+--disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:16px/1.55 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 16px 64px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.01em;margin-top:26px}
+h2{font-size:clamp(23px,3vw,30px)}
+h3{font-size:18px;margin-top:14px}
+p{margin:0}
+.home{font-weight:600;font-size:14px;text-decoration:none}
+.intro{margin-top:10px;color:var(--muted);max-width:66ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.toc a:hover{border-color:var(--accent)}
+section{margin-top:56px;scroll-margin-top:20px}
+.theory{max-width:70ch;display:flex;flex-direction:column;gap:12px;margin:12px 0 22px}
+.theory ol,.theory ul{margin:0;padding-left:22px}
+code{font:500 .88em var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:pre-wrap}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(16px,2.6vw,28px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.row.sp{justify-content:space-between}
+.btn{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:7px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-weight:500;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.msg{font-size:15px;min-height:1.6em}
+.muted{color:var(--muted)}
+.bad{color:var(--hot);font-weight:500}
+.good{color:var(--ok);font-weight:600}
+.scroll{overflow-x:auto;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font:600 13px var(--sans);color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+.t-k{background:var(--k)}.t-i{background:var(--i)}.t-c{background:var(--c)}.t-s{background:var(--s)}.t-o{background:var(--o)}.t-p{background:var(--p)}.t-x{background:var(--x);color:var(--hot)}
+.toks{display:flex;flex-wrap:wrap;gap:8px}
+.tok{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 11px;border:1px solid rgba(31,42,68,.15);border-radius:10px;max-width:100%}
+.tok.t-x{border-color:var(--hot)}
+.tok b{font:500 16px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tok small{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{padding:4px 12px;border-radius:999px;border:1px solid rgba(31,42,68,.15);font-size:13.5px}
+textarea{width:100%;min-height:140px;resize:vertical;font:400 14.5px/1.6 var(--mono);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);tab-size:4}
+.kws{display:flex;flex-wrap:wrap;gap:6px}
+.kws code{padding:3px 9px}
+.cap{font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=search]{font:400 15px var(--mono);padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);min-width:0}
+.ans{font:500 18px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;max-width:240px;min-width:0}
+.q{font:500 clamp(18px,2.8vw,23px)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;font:400 13.5px/1.7 var(--mono);padding:14px 16px;overflow-x:auto;margin:0;white-space:pre}
+.code i{font-style:normal;color:var(--code-dim)}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>*{min-width:0}
+.cols h3{margin:0 0 6px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font:600 12px var(--sans);background:var(--p);margin-right:6px}
+.pill.c{background:var(--k)}.pill.p{background:var(--s)}
+.vars{display:flex;gap:12px;flex-wrap:wrap}
+.var{border:1.5px solid var(--ink);border-radius:12px;padding:8px 16px;min-width:110px;text-align:center;background:var(--bg)}
+.var small{display:block;color:var(--muted);font-size:12px}
+.var b{font:500 22px var(--mono)}
+.var.chg{background:var(--c)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:500 15px var(--mono)}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:hsl(140 50% 88%);border-color:var(--ok)}
+.opt.wrong{background:hsl(350 85% 92%);border-color:var(--hot)}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+footer a{color:inherit;text-underline-offset:3px}footer a:hover{color:var(--accent)}
+.cells{display:flex;flex-wrap:wrap;gap:0}
+.cell{width:74px;border:1.5px solid var(--ink);margin-left:-1.5px;text-align:center;background:var(--bg);cursor:pointer;padding:0;border-radius:0;display:flex;flex-direction:column}
+.cell:first-child{border-radius:10px 0 0 10px;margin-left:0}.cell:last-child{border-radius:0 10px 10px 0}
+.cell b{font:500 20px var(--mono);padding:10px 0}
+.cell small{font:400 11.5px var(--mono);color:var(--muted);padding:3px 0;border-top:1px solid var(--line)}
+.cell small.ix{border-top:0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500}
+.cell.sel{background:var(--c)}
+.cell.oob{background:var(--o);border-color:var(--hot)}
+.grid2{display:inline-grid;gap:4px}
+.grid2 span{font:500 17px var(--mono);border:1.5px solid var(--ink);border-radius:8px;padding:8px 14px;text-align:center;background:var(--bg)}
+.grid2 span.sel{background:var(--c)}
+input[type=range]{width:min(100%,280px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Course"><a class="home" href="index.html">← Fundamentals of Programming</a></nav>
+  <header>
+    <h1>Fundamentals of arrays</h1>
+    <p class="intro">An array stores many values of the same type under one name, one after another in memory. You pick one value with its position, called the index. This lesson works in C and C++, then shows what C++ adds.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#why">Why arrays</a><a href="#declare">Declare and initialise</a><a href="#memory">Memory layout</a><a href="#loops">Loops</a><a href="#bounds">Out of bounds</a><a href="#func">Arrays and functions</a><a href="#twod">Two dimensions</a><a href="#str">Character arrays</a><a href="#diff">C and C++ differences</a><a href="#practice">Practice</a>
+    </nav>
+  </header>
+
+  <main>
+  <section id="why">
+    <h2>Why use arrays?</h2>
+    <div class="theory">
+      <p>To store the marks of 50 students you could declare <code>m1</code>, <code>m2</code>, ... <code>m50</code>. That is long, and you cannot loop over them. An array gives you one name and a number to choose the element.</p>
+      <ul>
+        <li>All elements have the <strong>same type</strong>.</li>
+        <li>The size is <strong>fixed</strong> when the array is created.</li>
+        <li>Elements sit <strong>side by side</strong> in memory, so access by index is fast.</li>
+        <li>Indexes start at <strong>0</strong>. An array of 5 elements has indexes 0 to 4.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="declare">
+    <h2>Declaring and initialising</h2>
+    <pre class="code"><i>// type  name[size];</i>
+int marks[5];                       <i>// 5 ints, values not set (garbage if local)</i>
+int a[5] = {10, 20, 30, 40, 50};    <i>// all five set</i>
+int b[5] = {1, 2};                  <i>// 1, 2, 0, 0, 0: the rest become 0</i>
+int c[5] = {0};                     <i>// all zeros</i>
+int d[]  = {7, 8, 9};               <i>// size worked out: 3</i>
+
+a[0] = 99;                          <i>// change the first element</i>
+int x = a[4];                       <i>// read the last element: 50</i></pre>
+    <div class="theory" style="margin-top:14px">
+      <ul>
+        <li>The size in a normal declaration must be a constant, such as <code>5</code> or <code>#define N 5</code>.</li>
+        <li>A local array that you do not initialise holds garbage. A global or <code>static</code> array starts as all zeros.</li>
+        <li>You cannot assign a whole array: <code>b = a;</code> is an error. Copy element by element, or use <code>memcpy</code>.</li>
+        <li><code>sizeof(a)</code> is the total bytes, so <code>sizeof(a) / sizeof(a[0])</code> is the number of elements.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="memory">
+    <h2>How an array sits in memory</h2>
+    <div class="theory">
+      <p>The address of element <code>i</code> is <code>base + i * sizeof(element)</code>. This is why index 0 is the first element: it is zero steps from the start. Choose a type and click a cell to see its address.</p>
+    </div>
+    <div class="board" style="margin-top:18px">
+      <div class="row">
+        <span class="muted" style="font-size:14px">Element type</span>
+        <div class="tabs" id="mTy"></div>
+      </div>
+      <div class="cells" id="mCells" role="group" aria-label="Array cells"></div>
+      <p class="msg" id="mMsg" aria-live="polite"></p>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <p>The base address <code>1000</code> here is made up. The real one is chosen by the system. The array name <code>a</code> in most expressions becomes the address of <code>a[0]</code>, and <code>a[i]</code> means <code>*(a + i)</code>.</p>
+    </div>
+  </section>
+
+  <section id="loops">
+    <h2>Working through an array with loops</h2>
+    <pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a[5] = {4, 9, 2, 7, 5};
+    int n = sizeof(a) / sizeof(a[0]);
+    int sum = 0, max = a[0];
+
+    for (int i = 0; i &lt; n; i++) {     <i>// i runs 0..n-1</i>
+        sum += a[i];
+        if (a[i] &gt; max) max = a[i];
+    }
+    printf("sum=%d max=%d\n", sum, max);   <i>// sum=27 max=9</i>
+    return 0;
+}</pre>
+    <div class="theory" style="margin-top:14px">
+      <p>Use <code>i &lt; n</code>, never <code>i &lt;= n</code>. Common jobs: sum, maximum, linear search, reverse in place (swap <code>a[i]</code> with <code>a[n-1-i]</code> for half the length), and counting matches. To read values: <code>scanf("%d", &amp;a[i]);</code> in C, or <code>cin &gt;&gt; a[i];</code> in C++.</p>
+    </div>
+  </section>
+
+  <section id="bounds">
+    <h2>Going out of bounds</h2>
+    <div class="theory">
+      <p>C and C++ do <strong>not</strong> check the index. For <code>int a[5]</code>, the expression <code>a[5]</code> or <code>a[-1]</code> compiles, then reads or writes memory that is not part of the array. The result is <strong>undefined behaviour</strong>: it may print garbage, change another variable, or crash, and it may behave differently on the next run. Move the slider to see which indexes are valid.</p>
+    </div>
+    <div class="board" style="margin-top:18px">
+      <div class="row"><label for="oI">Index <code>i</code> in <code>a[i]</code></label><input type="range" id="oI" min="-2" max="6" value="2"><b id="oV" class="q" style="font-size:18px"></b></div>
+      <div class="cells" id="oCells" aria-hidden="true"></div>
+      <p class="msg" id="oMsg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="func">
+    <h2>Arrays and functions</h2>
+    <div class="theory">
+      <p>An array is not copied when passed to a function. The function receives the address of the first element, so it works on the <strong>original</strong> array and can change it. It cannot tell how long the array is, so pass the length too.</p>
+    </div>
+    <pre class="code">void doubleAll(int a[], int n)    <i>// same as int *a</i>
+{
+    for (int i = 0; i &lt; n; i++)
+        a[i] *= 2;                <i>// changes the caller's array</i>
+}
+
+int main(void)
+{
+    int v[3] = {1, 2, 3};
+    doubleAll(v, 3);              <i>// v is now 2, 4, 6</i>
+    return 0;
+}</pre>
+    <div class="theory" style="margin-top:14px">
+      <p>Inside <code>doubleAll</code>, <code>sizeof(a)</code> is the size of a pointer, not of the array. Work out the length in the caller, where the array is declared, and pass it in. Add <code>const</code> (<code>const int a[]</code>) when the function should only read.</p>
+    </div>
+  </section>
+
+  <section id="twod">
+    <h2>Two-dimensional arrays</h2>
+    <div class="theory">
+      <p>A 2D array is an array of arrays: a table with rows and columns. It is stored <strong>row by row</strong> in memory. Click a number to see its position.</p>
+    </div>
+    <div class="cols" style="margin-top:14px;align-items:start">
+<pre class="code">int m[2][3] = {
+    {1, 2, 3},
+    {4, 5, 6}
+};
+
+m[1][2] = 60;          <i>// row 1, column 2</i>
+
+for (int r = 0; r &lt; 2; r++)
+    for (int c = 0; c &lt; 3; c++)
+        printf("%d ", m[r][c]);</pre>
+      <div class="board">
+        <div class="grid2" id="gG" style="grid-template-columns:repeat(3,auto)"></div>
+        <p class="msg" id="gMsg" aria-live="polite">Click a cell.</p>
+      </div>
+    </div>
+    <div class="theory" style="margin-top:14px">
+      <p>Element <code>m[r][c]</code> is at offset <code>r * columns + c</code>. When you declare or pass a 2D array, every size except the first must be given: <code>void show(int m[][3], int rows)</code>.</p>
+    </div>
+  </section>
+
+  <section id="str">
+    <h2>Character arrays and strings</h2>
+    <div class="theory">
+      <p>In C, a string is an array of <code>char</code> that ends with the null character <code>'\0'</code>. The array must have room for that extra character.</p>
+    </div>
+    <pre class="code">char s[6] = "hello";     <i>// h e l l o \0  (6 chars)</i>
+char t[]  = "hi";        <i>// size 3: h i \0</i>
+
+printf("%s\n", s);       <i>// prints until the \0</i>
+s[0] = 'j';              <i>// "jello"</i></pre>
+    <div class="theory" style="margin-top:14px">
+      <p><code>strlen(s)</code> is 5 and <code>sizeof(s)</code> is 6. Writing <code>char s[5] = "hello";</code> leaves no room for <code>'\0'</code>, so later string functions run past the end. See <a href="functions.html">Functions in C and C++</a> for <code>strlen</code>, <code>strcpy</code> and <code>strcmp</code>.</p>
+    </div>
+  </section>
+
+  <section id="diff">
+    <h2>C and C++ differences</h2>
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>Feature</th><th>C</th><th>C++</th></tr></thead>
+      <tbody>
+      <tr><td>Built-in arrays (<code>int a[5]</code>)</td><td>Yes. Only kind of array.</td><td>Yes, same rules.</td></tr>
+      <tr><td>Size from a variable (<code>int a[n]</code>)</td><td>Variable-length array since C99 (optional from C11).</td><td>Not standard. Use <code>vector</code>.</td></tr>
+      <tr><td>Fixed-size array object</td><td>No</td><td><code>std::array&lt;int,5&gt; a;</code> knows its size: <code>a.size()</code></td></tr>
+      <tr><td>Growable array</td><td>Manual: <code>malloc</code> and <code>realloc</code></td><td><code>std::vector&lt;int&gt; v;</code> with <code>v.push_back(3)</code></td></tr>
+      <tr><td>Looping over all elements</td><td>Index loop</td><td>Range-for: <code>for (int x : a) ...</code></td></tr>
+      <tr><td>Checked access</td><td>None</td><td><code>v.at(i)</code> throws an exception when out of range</td></tr>
+      <tr><td>Copy whole array</td><td><code>memcpy</code> or a loop</td><td><code>b = a;</code> works for <code>std::array</code> and <code>vector</code></td></tr>
+      </tbody></table></div>
+    <div class="cols" style="margin-top:18px">
+      <div><h3><span class="pill c">C</span>Index loop</h3>
+<pre class="code">int a[3] = {1, 2, 3};
+for (int i = 0; i &lt; 3; i++)
+    printf("%d ", a[i]);</pre></div>
+      <div><h3><span class="pill p">C++</span>vector and range-for</h3>
+<pre class="code">std::vector&lt;int&gt; a = {1, 2, 3};
+a.push_back(4);
+for (int x : a)
+    std::cout &lt;&lt; x &lt;&lt; ' ';</pre></div>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>Practice: what does it print?</h2>
+    <div class="board" style="margin-top:18px">
+      <pre class="code" id="qQ"></pre>
+      <div id="qO"></div>
+      <p class="msg" id="qM" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="qNew">Next question</button><span class="muted" id="qS" style="font-size:14px"></span></div>
+    </div>
+  </section>
+  </main>
+  <footer>Instructor: Dr. Shailesh Sivan · <a href="https://shaileshsivan.info" target="_blank" rel="noopener">shaileshsivan.info</a> · <a href="mailto:shaileshsivan@gmail.com">shaileshsivan@gmail.com</a></footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- memory layout ---------- */
+{
+  const TY=[['char',1],['int',4],['double',8]],BASE=1000,N=5;
+  let ty=1,sel=2;
+  const draw=()=>{
+    const [name,sz]=TY[ty];
+    $('#mTy').innerHTML=TY.map((t,k)=>`<button aria-pressed="${k===ty}" data-k="${k}">${t[0]}</button>`).join('');
+    $('#mCells').innerHTML=Array.from({length:N},(_,i)=>`<button class="cell${i===sel?' sel':''}" data-i="${i}" style="width:${46+sz*10}px"><small class="ix">a[${i}]</small><b>${(i+1)*10}</b><small>${BASE+i*sz}</small></button>`).join('');
+    $('#mMsg').innerHTML=`<code>${name} a[5]</code> uses ${N*sz} bytes. Address of <code>a[${sel}]</code> = ${BASE} + ${sel} × ${sz} = <strong>${BASE+sel*sz}</strong>.`;
+  };
+  $('#mTy').onclick=e=>{const b=e.target.closest('button');if(b){ty=+b.dataset.k;draw()}};
+  $('#mCells').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;draw()}};
+  draw();
+}
+
+/* ---------- out of bounds ---------- */
+{
+  const draw=()=>{
+    const i=+$('#oI').value;
+    $('#oV').textContent=`a[${i}]`;
+    let h='';
+    for(let k=-2;k<=6;k++){
+      const ok=k>=0&&k<5;
+      h+=`<div class="cell${k===i?(ok?' sel':' oob'):''}" style="width:56px;opacity:${ok||k===i?1:.35}"><small class="ix">${k}</small><b>${ok?(k+1)*10:'?'}</b></div>`;
+    }
+    $('#oCells').innerHTML=h;
+    const m=$('#oMsg');
+    if(i>=0&&i<5){m.className='msg good';m.textContent=`Valid. Reads the element ${(i+1)*10}.`}
+    else{m.className='msg bad';m.textContent=`Invalid for int a[5]. The compiler accepts it, but the program touches memory outside the array: undefined behaviour.`}
+  };
+  $('#oI').oninput=draw;draw();
+}
+
+/* ---------- 2D ---------- */
+{
+  const V=[1,2,3,4,5,6];
+  $('#gG').innerHTML=V.map((v,k)=>`<span data-k="${k}" tabindex="0" role="button">${v}</span>`).join('');
+  const pick=k=>{
+    document.querySelectorAll('#gG span').forEach((s,j)=>s.classList.toggle('sel',j===k));
+    const r=Math.floor(k/3),c=k%3;
+    $('#gMsg').innerHTML=`<code>m[${r}][${c}]</code> = ${V[k]}. Offset = ${r} × 3 + ${c} = <strong>${k}</strong> elements from the start.`;
+  };
+  $('#gG').onclick=e=>{const s=e.target.closest('span');if(s)pick(+s.dataset.k)};
+  $('#gG').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const s=e.target.closest('span');if(s){e.preventDefault();pick(+s.dataset.k)}}};
+}
+
+/* ---------- practice ---------- */
+{
+  const QS=[
+   {c:'int a[4] = {5, 6, 7, 8};\nprintf("%d", a[1]);',o:['5','6','7'],a:1,w:'Indexes start at 0, so a[1] is the second element, 6.'},
+   {c:'int a[5] = {1, 2};\nprintf("%d", a[4]);',o:['0','2','garbage'],a:0,w:'With a partial initialiser, the remaining elements are set to 0.'},
+   {c:'int a[] = {3, 1, 4, 1, 5};\nprintf("%zu", sizeof(a) / sizeof(a[0]));',o:['4','5','20'],a:1,w:'The compiler counts 5 initial values. 20 bytes divided by 4 bytes each is 5.'},
+   {c:'int a[3] = {1, 2, 3};\nint s = 0;\nfor (int i = 0; i < 3; i++)\n    s += a[i];\nprintf("%d", s);',o:['3','6','7'],a:1,w:'1 + 2 + 3 = 6.'},
+   {c:'int a[3] = {10, 20, 30};\nprintf("%d", a[3]);',o:['30','0','Undefined behaviour'],a:2,w:'Valid indexes are 0 to 2. a[3] is outside the array, so anything can happen.'},
+   {c:'int m[2][2] = {{1, 2}, {3, 4}};\nprintf("%d", m[1][0]);',o:['2','3','4'],a:1,w:'Row 1 is {3, 4}; column 0 is 3.'},
+   {c:'char s[] = "cat";\nprintf("%zu %zu", strlen(s), sizeof(s));',o:['3 3','3 4','4 4'],a:1,w:'The text has 3 characters, but the array also holds the final \'\\0\', so it is 4 bytes.'},
+   {c:'void f(int a[]) { a[0] = 9; }\nint main(void) {\n    int v[2] = {1, 2};\n    f(v);\n    printf("%d", v[0]);\n}',o:['1','9','Compile error'],a:1,w:'The function gets the address of the original array, so the change is visible in main.'}
+  ];
+  let i=0,right=0,tried=0,first=true;
+  const load=()=>{
+    first=true;const q=QS[i];
+    $('#qQ').textContent=q.c;$('#qM').textContent='';
+    $('#qO').innerHTML=q.o.map((t,k)=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('');
+  };
+  $('#qO').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    const q=QS[i],ok=+b.dataset.k===q.a;
+    if(first){tried++;if(ok)right++;first=false;$('#qS').textContent=`${right} correct on the first try out of ${tried}`}
+    b.classList.add(ok?'right':'wrong');
+    $('#qM').className='msg '+(ok?'good':'bad');
+    $('#qM').textContent=(ok?'Correct. ':'Not that one. ')+(ok?q.w:'Think about which index is which.');
+    if(ok)document.querySelectorAll('#qO .opt').forEach(x=>x.disabled=true);
+  };
+  $('#qNew').onclick=()=>{i=(i+1)%QS.length;load()};
+  load();
+}
+</script>
+</body>
+</html>
